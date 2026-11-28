@@ -16817,7 +16817,7 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
         sd.cover_url = await lbStoreImage(await (await fetch(sd.cover_data)).blob(), `couvertures/${ser.id}/serie`);
         sd.force = [...(sd.force || []), 'cover_url']; delete sd.cover_data;
       }
-      const fields = ['title_original', 'kind', 'authors', 'artist', 'publisher', 'edition', 'genre', 'status', 'cover_url', 'source_url', 'format', 'top', 'rating', 'follow', 'total_volumes', 'summary', 'jp_volumes', 'jp_status'];
+      const fields = ['title_original', 'kind', 'authors', 'artist', 'publisher', 'edition', 'genre', 'status', 'cover_url', 'source_url', 'format', 'top', 'rating', 'follow', 'total_volumes', 'summary', 'jp_volumes', 'jp_status', 'next_prio'];
       if (sd.jp_volumes != null || sd.jp_status != null) { if ((await sb.from('lib_series').select('jp_volumes').limit(1)).error) { delete sd.jp_volumes; delete sd.jp_status; } }
       if (!ser) {
         const ins = { title: sd.title }; fields.forEach(k => { if (sd[k] != null) ins[k] = sd[k]; });
