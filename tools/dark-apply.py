@@ -35,7 +35,9 @@ tokens = '''html[data-theme="dark"], html[data-theme="dark"] #v2, html[data-them
   html[data-theme="dark"] .lb-duo-h { background: #242426; border-color: #2a2a2c; }
   html[data-theme="dark"] .lb-duo-t { color: #9a9aa0; }
   html[data-theme="dark"] .lb-duo-all { color: #c7c7cc; }
-  html[data-theme="dark"] .lb-duo-all:hover { background: #2c2c2e; }
+  html[data-theme="dark"] .lb-duo-h.go:hover { background: #2a2a2c; border-color: #3a3a3c; }
+  html[data-theme="dark"] .lb-duo-h.go:hover .lb-duo-all { background: #3a3a3c; }
+  html[data-theme="dark"] .lb-duo .lb-nx { background: #1c1c1e; }
   html[data-theme="dark"] .lb-allp button.p1 { color: #ff6b5e; } html[data-theme="dark"] .lb-allp button.p2 { color: #f5a524; } html[data-theme="dark"] .lb-allp button.p3 { color: #7fa6f0; }
   html[data-theme="dark"] .lb-allp button.on { background: #f2f2f3; color: #111; }
   html[data-theme="dark"] .lb-pr.p2.p2 { background: #242426; color: #f5a524; }

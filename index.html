@@ -3377,7 +3377,10 @@
   .lb-duo-t { display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; letter-spacing: .08em; color: #9a9890; text-transform: uppercase; margin-bottom: 10px; }
   .lb-duo-t small { font-size: 12px; font-weight: 600; color: #b0aea7; letter-spacing: 0; }
   .lb-duo-all { margin-left: auto; border: none; background: none; font: 600 12px 'Inter', sans-serif; color: #6b6b6b; cursor: pointer; letter-spacing: 0; text-transform: none; padding: 4px 8px; border-radius: 8px; }
-  .lb-duo-all:hover { background: #EFEEEA; }
+  .lb-duo-h.go { cursor: pointer; transition: border-color .15s, background .15s; }
+  .lb-duo-h.go:hover { border-color: #DAD8D1; background: #F2F1ED; }
+  .lb-duo-h.go:hover .lb-duo-all { background: #EFEEEA; }
+  .lb-duo .lb-nx { background: #fff; }
   .lb-duo-l { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   @media (max-width: 1180px) { .lb-duo { grid-template-columns: 1fr; } }
   /* grande fenêtre « Tout voir » */
@@ -4209,6 +4212,7 @@
 
 
 
+
 /* === MODE SOMBRE (généré par tools/dark-apply.py, ne pas modifier à la main) === */
   html[data-theme="dark"], html[data-theme="dark"] #v2, html[data-theme="dark"] #v2m {
     color-scheme: dark;
@@ -4238,7 +4242,9 @@
   html[data-theme="dark"] .lb-duo-h { background: #242426; border-color: #2a2a2c; }
   html[data-theme="dark"] .lb-duo-t { color: #9a9aa0; }
   html[data-theme="dark"] .lb-duo-all { color: #c7c7cc; }
-  html[data-theme="dark"] .lb-duo-all:hover { background: #2c2c2e; }
+  html[data-theme="dark"] .lb-duo-h.go:hover { background: #2a2a2c; border-color: #3a3a3c; }
+  html[data-theme="dark"] .lb-duo-h.go:hover .lb-duo-all { background: #3a3a3c; }
+  html[data-theme="dark"] .lb-duo .lb-nx { background: #1c1c1e; }
   html[data-theme="dark"] .lb-allp button.p1 { color: #ff6b5e; } html[data-theme="dark"] .lb-allp button.p2 { color: #f5a524; } html[data-theme="dark"] .lb-allp button.p3 { color: #7fa6f0; }
   html[data-theme="dark"] .lb-allp button.on { background: #f2f2f3; color: #111; }
   html[data-theme="dark"] .lb-pr.p2.p2 { background: #242426; color: #f5a524; }
@@ -4597,7 +4603,9 @@ html[data-theme="dark"] .lb-sh-empty { color: #9a9aa0; }
 html[data-theme="dark"] .lb-duo-h { background: #242426; border: 1px solid #2a2a2c; }
 html[data-theme="dark"] .lb-duo-t { color: #9a9aa0; }
 html[data-theme="dark"] .lb-duo-all { color: #d2d2d6; }
-html[data-theme="dark"] .lb-duo-all:hover { background: #2a2a2c; }
+html[data-theme="dark"] .lb-duo-h.go:hover { border-color: #2a2a2c; background: #000000; }
+html[data-theme="dark"] .lb-duo-h.go:hover .lb-duo-all { background: #2a2a2c; }
+html[data-theme="dark"] .lb-duo .lb-nx { background: #1c1c1e; }
 html[data-theme="dark"] .lb-allp button { background: #2a2a2c; color: #d2d2d6; }
 html[data-theme="dark"] .lb-allp button.p1 { color: #ff6b5e; }
 html[data-theme="dark"] .lb-allp button.on { background: #f2f2f3; color: #111111; }
@@ -15713,12 +15721,14 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
   const lbNextVol = s => { const vs = lbVolsOf(s.id); return vs.find(v => v.owned && !v.read) || vs.find(v => !v.owned); };
   const lbNextSub = s => { const nv = lbNextVol(s); return nv ? `${lbTn(nv)} · ${nv.owned ? 'à lire' : 'à acheter'}` : 'tout est lu'; };
   const LB_CHEV = { r: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>', up: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>' };
-  function lbCurItemHtml(v) {
+  function lbCurItemHtml(v, plain) {
     const s = lbSer(v.series_id);
+    if (plain) return `<div class="lb-nx lb-nx-cur">${lbCover(s, v, 'xs')}<span class="lb-nx-t"><span class="lb-nx-tt"><b>${lbJ(s)}${esc(s.title)}</b><small>${esc(lbTn(v))} · depuis le ${lbFmtDate(v.read_at)}</small></span><button type="button" class="lb-btn sm" data-lb-readnext="${v.id}">${I.check}Fini</button></span></div>`;
     return `<div class="lb-nx lb-nx-cur"><button type="button" class="lb-nx-a" data-lb-vol="${v.id}" aria-label="Ouvrir ${esc(s.title)} ${esc(lbTn(v))}">${lbCover(s, v, 'xs')}</button><span class="lb-nx-t"><button type="button" class="lb-nx-a lb-nx-tt" data-lb-vol="${v.id}"><b>${lbJ(s)}${esc(s.title)}</b><small>${esc(lbTn(v))} · depuis le ${lbFmtDate(v.read_at)}</small></button><button type="button" class="lb-btn sm" data-lb-readnext="${v.id}">${I.check}Fini</button></span></div>`;
   }
-  function lbNextItemHtml(s) {
+  function lbNextItemHtml(s, plain) {
     const nv = lbNextVol(s);
+    if (plain) return `<div class="lb-nx">${lbCover(s, nv && nv.cover_url ? nv : null, 'xs')}<span class="lb-nx-t"><span class="lb-pr p${s.next_prio}">P${s.next_prio}</span><b>${esc(s.title)}</b><small>${lbNextSub(s)}</small></span></div>`;
     return `<button type="button" class="lb-nx" data-lb-open="${s.id}">${lbCover(s, nv && nv.cover_url ? nv : null, 'xs')}<span class="lb-nx-t"><span class="lb-pr p${s.next_prio}">P${s.next_prio}</span><b>${esc(s.title)}</b><small>${lbNextSub(s)}</small></span></button>`;
   }
   // téléphone : une carte compacte — compteurs (Tomes · À lire · Panier), barre de lecture (ouvre « Ma collection »),
@@ -15765,8 +15775,9 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
   function lbDuoHtml() {
     const cur = lbCurList(), nx = lbNextList();
     if (!cur.length && !nx.length) return '';
-    const half = (k, title, n, items, empty) => `<div class="lb-duo-h"><div class="lb-duo-t">${k === 'cur' ? '<span class="lb-cur-dot"></span>' : ''}<span>${title}</span><small>${n}</small>${n ? `<button type="button" class="lb-duo-all" data-lb-all="${k}">Tout voir</button>` : ''}</div><div class="lb-duo-l">${items || `<p class="lb-sh-empty">${empty}</p>`}</div></div>`;
-    return `<div class="lb-duo">${half('cur', 'En cours de lecture', cur.length, cur.slice(0, 2).map(lbCurItemHtml).join(''), 'Aucun tome en cours.')}${half('next', 'Prochainement à lire', nx.length, nx.slice(0, 2).map(lbNextItemHtml).join(''), 'Donnez une priorité depuis la fiche d’une série.')}</div>`;
+    // tout le bloc est cliquable : il ouvre la grande fenêtre (seul « Fini » garde son action)
+    const half = (k, title, n, items, empty) => `<div class="lb-duo-h${n ? ' go' : ''}"${n ? ` data-lb-all="${k}" role="button" tabindex="0" aria-label="${title} : tout voir"` : ''}><div class="lb-duo-t">${k === 'cur' ? '<span class="lb-cur-dot"></span>' : ''}<span>${title}</span><small>${n}</small>${n ? `<span class="lb-duo-all">Tout voir</span>` : ''}</div><div class="lb-duo-l">${items || `<p class="lb-sh-empty">${empty}</p>`}</div></div>`;
+    return `<div class="lb-duo">${half('cur', 'En cours de lecture', cur.length, cur.slice(0, 2).map(v => lbCurItemHtml(v, true)).join(''), 'Aucun tome en cours.')}${half('next', 'Prochainement à lire', nx.length, nx.slice(0, 2).map(s => lbNextItemHtml(s, true)).join(''), 'Donnez une priorité depuis la fiche d’une série.')}</div>`;
   }
   function lbAllModal(tab) {
     lbCloseModal();
@@ -16723,7 +16734,7 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
     if (d('[data-lb-add]')) { lbAddModal(); return; }
     if (d('[data-lb-filters]')) { lbFilterSheet(true); return; }
     if ((el = d('[data-lb-sheet]'))) { lbInfoSheet(el.dataset.lbSheet); return; }
-    if ((el = d('[data-lb-all]'))) { lbAllModal(el.dataset.lbAll); return; }
+    if ((el = d('[data-lb-all]')) && !d('[data-lb-readnext]')) { lbAllModal(el.dataset.lbAll); return; }
     if ((el = d('[data-lb-findsum]'))) { const s = lbSer(LB.open); if (s) lbFindSummary(s, el); return; }
     if ((el = d('[data-lb-kind]'))) { LB.kind = el.dataset.lbKind; LS.set('lb_kind', LB.kind); v2Render(); lbFilterSheet(); return; }
     if ((el = d('[data-lb-fmt]'))) { LB.fmt = el.dataset.lbFmt; LS.set('lb_fmt', LB.fmt); v2Render(); lbFilterSheet(); return; }
