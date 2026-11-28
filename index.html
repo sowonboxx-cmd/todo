@@ -3351,7 +3351,12 @@
   .lb-sh-list .lb-nx { background: #F3F2EE; width: 100%; }
   .lb-nx-cur { justify-content: space-between; }
   .lb-nx-a { display: flex; gap: 12px; align-items: center; border: none; background: none; padding: 0; cursor: pointer; text-align: left; font-family: inherit; color: inherit; min-width: 0; flex: 1; }
-  .lb-nx-cur .lb-btn { flex-shrink: 0; }
+  .lb-nx-cur { justify-content: flex-start; align-items: center; }
+  .lb-nx-a { flex: 0 0 auto; }
+  .lb-nx-tt { flex-direction: column; align-items: flex-start; gap: 3px; width: 100%; min-width: 0; }
+  .lb-nx-tt b, .lb-nx-tt small { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lb-nx-cur .lb-nx-t { flex: 1; align-items: flex-start; }
+  .lb-nx-cur .lb-btn { margin-top: 2px; }
   .lb-sh-stat { margin-bottom: 14px; }
   .lb-sh-stat > div { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; margin-bottom: 6px; }
   .lb-sh-stat b { font-size: 18px; }
@@ -15708,7 +15713,7 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
   const LB_CHEV = { r: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>', up: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>' };
   function lbCurItemHtml(v) {
     const s = lbSer(v.series_id);
-    return `<div class="lb-nx lb-nx-cur"><button type="button" class="lb-nx-a" data-lb-vol="${v.id}">${lbCover(s, v, 'xs')}<span class="lb-nx-t"><b>${lbJ(s)}${esc(s.title)}</b><small>${esc(lbTn(v))} · depuis le ${lbFmtDate(v.read_at)}</small></span></button><button type="button" class="lb-btn sm" data-lb-readnext="${v.id}">${I.check}Fini</button></div>`;
+    return `<div class="lb-nx lb-nx-cur"><button type="button" class="lb-nx-a" data-lb-vol="${v.id}" aria-label="Ouvrir ${esc(s.title)} ${esc(lbTn(v))}">${lbCover(s, v, 'xs')}</button><span class="lb-nx-t"><button type="button" class="lb-nx-a lb-nx-tt" data-lb-vol="${v.id}"><b>${lbJ(s)}${esc(s.title)}</b><small>${esc(lbTn(v))} · depuis le ${lbFmtDate(v.read_at)}</small></button><button type="button" class="lb-btn sm" data-lb-readnext="${v.id}">${I.check}Fini</button></span></div>`;
   }
   function lbNextItemHtml(s) {
     const nv = lbNextVol(s);
