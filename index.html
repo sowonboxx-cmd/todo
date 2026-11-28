@@ -17057,7 +17057,8 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
         // planches envoyées en images (data:…) → stockage Supabase, puis liens dans « previews »
         if (Array.isArray(v.previews_data) && v.previews_data.length) {
           const urls = [];
-          for (const [i, du] of v.previews_data.entries()) urls.push(await lbStoreImage(await (await fetch(du)).blob(), `planches/${ser.id}/t${v.number}-${String(i + 1).padStart(2, '0')}`));
+          const base = v.previews_replace ? 0 : ((ex && ex.previews) || []).length; // envois en plusieurs fois : la numérotation continue
+          for (const [i, du] of v.previews_data.entries()) urls.push(await lbStoreImage(await (await fetch(du)).blob(), `planches/${ser.id}/t${v.number}-${String(base + i + 1).padStart(2, '0')}`));
           v.previews = v.previews_replace ? urls : [...((ex && ex.previews) || []), ...urls]; // previews_replace : remplace les anciennes planches
         }
         if (v.cover_data) v.cover_url = await lbStoreImage(await (await fetch(v.cover_data)).blob(), `couvertures/${ser.id}/t${v.number}`); // couverture envoyée en image
