@@ -3381,8 +3381,10 @@
   .lb-duo-l { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   @media (max-width: 1180px) { .lb-duo { grid-template-columns: 1fr; } }
   /* grande fenêtre « Tout voir » */
-  .lb-allm { width: min(940px, calc(100vw - 32px)); padding: 22px 24px; overflow: auto; }
-  .lb-allh { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+  .v-tcm.lb-modal.lb-allm { width: min(940px, calc(100vw - 32px)); padding: 22px 24px; overflow: auto; }
+  .lb-allg .lb-cv { box-shadow: 0 6px 18px rgba(0,0,0,.25); }
+  .lb-allh { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+  .lb-allh .v-tcm-x { flex-shrink: 0; }
   .lb-allh .v-seg button { display: inline-flex; align-items: center; gap: 6px; }
   .lb-allh .v-seg .lb-cur-dot { width: 7px; height: 7px; box-shadow: none; }
   .lb-allh .v-tcm-x { margin-left: auto; }
