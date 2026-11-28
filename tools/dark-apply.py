@@ -26,6 +26,18 @@ tokens = '''html[data-theme="dark"], html[data-theme="dark"] #v2, html[data-them
   html[data-theme="dark"] .czi-go, html[data-theme="dark"] .cz-addbtn, html[data-theme="dark"] .cz-chip.on { color: #111; }
   html[data-theme="dark"] .lb-jpt, html[data-theme="dark"] .lb-mjp { color: #d2d2d6; }
   html[data-theme="dark"] .czv-notes { color: #f2f2f3; }
+  html[data-theme="dark"] .lb-ms-seg.lb-ms-seg, html[data-theme="dark"] .lb-ms-row, html[data-theme="dark"] .lb-sh-list .lb-nx, html[data-theme="dark"] .lb-sh-fmt { background: #2c2c2e; border-color: transparent; color: #f2f2f3; }
+  html[data-theme="dark"] .lb-ms-cvs .lb-cv { box-shadow: 0 0 0 2px #2c2c2e; }
+  html[data-theme="dark"] .lb-ms-rt small, html[data-theme="dark"] .lb-sh-h h3 small, html[data-theme="dark"] .lb-sh-stat em, html[data-theme="dark"] .lb-sh-k, html[data-theme="dark"] .lb-sh-fmt small, html[data-theme="dark"] .lb-sh-empty, html[data-theme="dark"] .lb-allc small { color: #9a9aa0; }
+  html[data-theme="dark"] .lb-ms-n { background: #242426; color: #f5a524; }
+  html[data-theme="dark"] .lb-sh-x, html[data-theme="dark"] .lb-allp button { background: #2c2c2e; color: #f2f2f3; }
+  html[data-theme="dark"] .lb-sh-stat > i { background: #2c2c2e; }
+  html[data-theme="dark"] .lb-duo-h { background: #242426; border-color: #2a2a2c; }
+  html[data-theme="dark"] .lb-duo-t { color: #9a9aa0; }
+  html[data-theme="dark"] .lb-duo-all { color: #c7c7cc; }
+  html[data-theme="dark"] .lb-duo-all:hover { background: #2c2c2e; }
+  html[data-theme="dark"] .lb-allp button.p1 { color: #ff6b5e; } html[data-theme="dark"] .lb-allp button.p2 { color: #f5a524; } html[data-theme="dark"] .lb-allp button.p3 { color: #7fa6f0; }
+  html[data-theme="dark"] .lb-allp button.on { background: #f2f2f3; color: #111; }
   html[data-theme="dark"] .lb-pr.p2.p2 { background: #242426; color: #f5a524; }
   html[data-theme="dark"] .lb-tr .vm-switch.on[data-lb-trd] { background: #30A46C; }
   html[data-theme="dark"] .czv-snew b { box-shadow: inset 0 0 0 1.5px #5a5a5e; color: #a1a1a6 !important; }
