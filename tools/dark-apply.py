@@ -41,6 +41,10 @@ tokens = '''html[data-theme="dark"], html[data-theme="dark"] #v2, html[data-them
   html[data-theme="dark"] .lb-allp button.p1 { color: #ff6b5e; } html[data-theme="dark"] .lb-allp button.p2 { color: #f5a524; } html[data-theme="dark"] .lb-allp button.p3 { color: #7fa6f0; }
   html[data-theme="dark"] .lb-allp button.on { background: #f2f2f3; color: #111; }
   html[data-theme="dark"] .lb-pr.p2.p2 { background: #242426; color: #f5a524; }
+  html[data-theme="dark"] .lb-viewer.lb-viewer { background: #000; color: #fff; }
+  html[data-theme="dark"] .lb-vw-top.lb-vw-top { color: #d6d4ce; }
+  html[data-theme="dark"] .lb-vw-top.lb-vw-top b { color: #fff; }
+  html[data-theme="dark"] .lb-vw-b.lb-vw-b, html[data-theme="dark"] .lb-vw-nav.lb-vw-nav { background: rgba(255,255,255,.1); color: #fff; }
   html[data-theme="dark"] .lb-tr .vm-switch.on[data-lb-trd] { background: #30A46C; }
   html[data-theme="dark"] .czv-snew b { box-shadow: inset 0 0 0 1.5px #5a5a5e; color: #a1a1a6 !important; }
   html[data-theme="dark"] .qp-optmenu .qp-push { border-top-color: #2C2C2E; color: #7FA6F0; }
