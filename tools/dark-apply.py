@@ -41,6 +41,26 @@ tokens = '''html[data-theme="dark"], html[data-theme="dark"] #v2, html[data-them
   html[data-theme="dark"] .lb-allp button.p1 { color: #ff6b5e; } html[data-theme="dark"] .lb-allp button.p2 { color: #f5a524; } html[data-theme="dark"] .lb-allp button.p3 { color: #7fa6f0; }
   html[data-theme="dark"] .lb-allp button.on { background: #f2f2f3; color: #111; }
   html[data-theme="dark"] .lb-pr.p2.p2 { background: #242426; color: #f5a524; }
+  html[data-theme="dark"] .lb-hbtn.lb-hbtn, html[data-theme="dark"] .lb-hsearch.lb-hsearch, html[data-theme="dark"] .lb-mm.lb-mm, html[data-theme="dark"] .lb-md.lb-md { background: #1c1c1e; }
+  html[data-theme="dark"] .lb-hsearch.lb-hsearch { color: #8e8e93; }
+  html[data-theme="dark"] .lb-hsearch.lb-hsearch input { color: #f2f2f3; }
+  html[data-theme="dark"] .lb-mm-tabs.lb-mm-tabs button { color: #8e8e93; background: none; }
+  html[data-theme="dark"] .lb-mm-tabs.lb-mm-tabs button b { color: #c7c7cc; }
+  html[data-theme="dark"] .lb-mm-tabs.lb-mm-tabs button.on { background: #3a3a3c; color: #c7c7cc; }
+  html[data-theme="dark"] .lb-mm-tabs.lb-mm-tabs button.on b { color: #f2f2f3; }
+  html[data-theme="dark"] .lb-mm-tabs.lb-mm-tabs .lb-sf[style*="#8b8b8b"] { color: #c7c7cc !important; }
+  html[data-theme="dark"] .lb-mm-bar.lb-mm-bar { color: #a1a1a6; }
+  html[data-theme="dark"] .lb-mm-bar.lb-mm-bar b { color: #7fa6f0; }
+  html[data-theme="dark"] .lb-mm-bar.lb-mm-bar .lb-ms-tr { background: #2c2c2e; }
+  html[data-theme="dark"] .lb-mm-bar.lb-mm-bar .lb-ms-tr i { background: #4c7be0; }
+  html[data-theme="dark"] .lb-mm-bar.lb-mm-bar svg { stroke: #8e8e93; }
+  html[data-theme="dark"] .lb-md-sep.lb-md-sep { background: #2c2c2e; }
+  html[data-theme="dark"] .lb-md.lb-md .lb-ms-cvs .lb-cv { box-shadow: 0 0 0 2px #1c1c1e; }
+  html[data-theme="dark"] .lb-md.lb-md .lb-ms-rt b { color: #f2f2f3; }
+  html[data-theme="dark"] .lb-md.lb-md .lb-ms-rt small { color: #a1a1a6; }
+  html[data-theme="dark"] .lb-md-p.lb-md-p.p1 { color: #ff6b5e; }
+  html[data-theme="dark"] .lb-md-p.lb-md-p.p2 { color: #f5a524; }
+  html[data-theme="dark"] .lb-md-p.lb-md-p.p3 { color: #a1a1a6; }
   html[data-theme="dark"] .lb-viewer.lb-viewer { background: #000; color: #fff; }
   html[data-theme="dark"] .lb-vw-top.lb-vw-top { color: #d6d4ce; }
   html[data-theme="dark"] .lb-vw-top.lb-vw-top b { color: #fff; }
