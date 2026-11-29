@@ -15767,8 +15767,8 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
     sh.innerHTML = lbInfoSheetHtml(kind); sh.dataset.lbSheet = kind;
     sh.classList.add('open'); bd?.classList.add('open');
   }
-  function lbInfoSheetClose() {
-    const sh = document.querySelector('#v2m [data-vm-sheet]'); if (!sh || !sh.dataset.lbSheet) return;
+  function lbInfoSheetClose(force) {
+    const sh = document.querySelector('#v2m [data-vm-sheet]'); if (!sh || (!force && !sh.dataset.lbSheet)) return;
     sh.classList.remove('open'); document.querySelector('#v2m [data-vm-sheet-bd]')?.classList.remove('open'); delete sh.dataset.lbSheet;
   }
   // ordinateur : « En cours de lecture » et « Prochainement à lire » côte à côte, « Tout voir » ouvre la grande fenêtre
@@ -16694,6 +16694,7 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
     const go = t.closest('[data-lb-go]');
     if (go) { e.preventDefault(); lbGo(go.dataset.lbGo); return; }
     if (V.space !== 'lib' && !t.closest('.lb-panel, .lb-smod')) return;
+    if (t.closest('.lb-sh-x')) { e.preventDefault(); lbInfoSheetClose(true); return; } // croix des fenêtres Ma collection / En cours / Prochainement
     if (t.closest('[data-vm-sheet]') && t.closest('[data-lb-open], [data-lb-vol], [data-lb-readnext]')) lbInfoSheetClose(); // fenêtre « en cours » / « prochainement » : on la referme
     { const z = t.closest('[data-lb-zoom]'); if (z) { lbViewer([lbImg(z.dataset.lbZoom)], 0, ''); return; } }
     if (t.closest('[data-lb-mback]')) { if (LB.vol) LB.vol = null; else LB.open = null; v2Render(); document.querySelector('#v2m .lb-mob')?.scrollTo(0, 0); return; }
