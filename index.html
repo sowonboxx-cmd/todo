@@ -3690,8 +3690,8 @@
   .lb-mplus svg { width: 20px; height: 20px; }
 
   /* --- bibliothèque (téléphone) : menu unique + ligne « En cours · À lire » --- */
-  .lb-hbtn.lb-hbtn { width: 40px; height: 40px; background: var(--v-card); }
-  .vm-head .lb-hbtn + .lb-hbtn { margin-left: 6px; }
+  .vm-views.vm-views:has(.lb-hbtn) { background: none; padding: 0; gap: 6px; }
+  .vm-views .lb-hbtn.lb-hbtn { width: 40px; height: 40px; background: var(--v-card); color: var(--v-ink); border-radius: 12px; }
   .lb-hbtn svg { width: 18px; height: 18px; }
   .lb-hsearch { display: flex; align-items: center; gap: 8px; height: 40px; margin-right: 6px; background: var(--v-card); border-radius: 12px; padding: 0 12px; color: var(--v-muted); font-size: 15px; font-weight: 400; letter-spacing: 0; }
   .lb-hsearch svg { width: 16px; height: 16px; flex: none; }
@@ -4260,6 +4260,7 @@
 
 
 
+
 /* === MODE SOMBRE (généré par tools/dark-apply.py, ne pas modifier à la main) === */
   html[data-theme="dark"], html[data-theme="dark"] #v2, html[data-theme="dark"] #v2m {
     color-scheme: dark;
@@ -4295,7 +4296,9 @@
   html[data-theme="dark"] .lb-allp button.p1 { color: #ff6b5e; } html[data-theme="dark"] .lb-allp button.p2 { color: #f5a524; } html[data-theme="dark"] .lb-allp button.p3 { color: #7fa6f0; }
   html[data-theme="dark"] .lb-allp button.on { background: #f2f2f3; color: #111; }
   html[data-theme="dark"] .lb-pr.p2.p2 { background: #242426; color: #f5a524; }
-  html[data-theme="dark"] .lb-hbtn.lb-hbtn, html[data-theme="dark"] .lb-hsearch.lb-hsearch, html[data-theme="dark"] .lb-mm.lb-mm, html[data-theme="dark"] .lb-md.lb-md { background: #1c1c1e; }
+  html[data-theme="dark"] .vm-views.vm-views:has(.lb-hbtn) { background: none; }
+  html[data-theme="dark"] .vm-views .lb-hbtn.lb-hbtn { background: #1c1c1e; color: #f2f2f3; }
+  html[data-theme="dark"] .lb-hsearch.lb-hsearch, html[data-theme="dark"] .lb-mm.lb-mm, html[data-theme="dark"] .lb-md.lb-md { background: #1c1c1e; }
   html[data-theme="dark"] .lb-hsearch.lb-hsearch { color: #8e8e93; }
   html[data-theme="dark"] .lb-hsearch.lb-hsearch input { color: #f2f2f3; }
   html[data-theme="dark"] .lb-mm-tabs.lb-mm-tabs button { color: #8e8e93; background: none; }
@@ -15603,7 +15606,7 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
   }
   // barre de recherche + ajouter : sur tous les onglets (ordi : à droite des onglets ; mobile : sous les onglets)
   function lbSearchHtml(mobile) {
-    const q = `<label class="cz-search">${I.search}<input type="search" data-lb-q placeholder="Chercher une série, un auteur…" value="${esc(LB.q)}" autocomplete="off"></label>`;
+    const q = `<label class="cz-search">${I.search}<input type="search" data-lb-q placeholder="Série, auteur…" value="${esc(LB.q)}" autocomplete="off"></label>`;
     return mobile ? `<div class="lb-bar-top">${q}<button type="button" class="lb-mplus" data-lb-add aria-label="Ajouter une série">${I.plus}</button></div>`
       : `<div class="lb-bar-top"><button type="button" class="lb-btn dark" data-lb-add>${I.plus}Ajouter</button>${q}</div>`;
   }
@@ -16785,7 +16788,7 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
     const ttl = mroot.querySelector('[data-vm-title]'), views = mroot.querySelector('[data-vm-views]');
     const srch = (LB.msearch || !!LB.q) && !LB.open;
     if (!srch) ttl.textContent = 'Bibliothèque';
-    else if (!ttl.querySelector('[data-lb-q]')) ttl.innerHTML = `<label class="lb-hsearch">${I.search}<input type="search" data-lb-q placeholder="Chercher une série, un auteur…" value="${esc(LB.q)}" autocomplete="off"></label>`;
+    else if (!ttl.querySelector('[data-lb-q]')) ttl.innerHTML = `<label class="lb-hsearch">${I.search}<input type="search" data-lb-q placeholder="Série, auteur…" value="${esc(LB.q)}" autocomplete="off"></label>`;
     mroot.querySelector('[data-vm-chips]').innerHTML = '';
     views.innerHTML = LB.open ? '' : srch ? `<button type="button" class="vm-ibtn lb-hbtn" data-lb-msearch aria-label="Fermer la recherche">${I.x}</button>`
       : `<button type="button" class="vm-ibtn lb-hbtn" data-lb-msearch aria-label="Rechercher">${I.search}</button><button type="button" class="vm-ibtn lb-hbtn" data-lb-add aria-label="Ajouter une série">${I.plus}</button>`;

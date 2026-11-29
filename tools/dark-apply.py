@@ -41,7 +41,9 @@ tokens = '''html[data-theme="dark"], html[data-theme="dark"] #v2, html[data-them
   html[data-theme="dark"] .lb-allp button.p1 { color: #ff6b5e; } html[data-theme="dark"] .lb-allp button.p2 { color: #f5a524; } html[data-theme="dark"] .lb-allp button.p3 { color: #7fa6f0; }
   html[data-theme="dark"] .lb-allp button.on { background: #f2f2f3; color: #111; }
   html[data-theme="dark"] .lb-pr.p2.p2 { background: #242426; color: #f5a524; }
-  html[data-theme="dark"] .lb-hbtn.lb-hbtn, html[data-theme="dark"] .lb-hsearch.lb-hsearch, html[data-theme="dark"] .lb-mm.lb-mm, html[data-theme="dark"] .lb-md.lb-md { background: #1c1c1e; }
+  html[data-theme="dark"] .vm-views.vm-views:has(.lb-hbtn) { background: none; }
+  html[data-theme="dark"] .vm-views .lb-hbtn.lb-hbtn { background: #1c1c1e; color: #f2f2f3; }
+  html[data-theme="dark"] .lb-hsearch.lb-hsearch, html[data-theme="dark"] .lb-mm.lb-mm, html[data-theme="dark"] .lb-md.lb-md { background: #1c1c1e; }
   html[data-theme="dark"] .lb-hsearch.lb-hsearch { color: #8e8e93; }
   html[data-theme="dark"] .lb-hsearch.lb-hsearch input { color: #f2f2f3; }
   html[data-theme="dark"] .lb-mm-tabs.lb-mm-tabs button { color: #8e8e93; background: none; }
