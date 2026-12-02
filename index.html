@@ -4005,6 +4005,12 @@
   .czv-pl svg { width: 16px; height: 16px; margin-left: 2px; }
   .czv-lb { position: absolute; left: 6px; bottom: 6px; font: 700 10px 'Inter', sans-serif; color: #fff; background: rgba(0,0,0,.5); padding: 2px 6px; border-radius: 6px; }
   .czv-mas { columns: 2; column-gap: 8px; }
+  .czph-g + .czph-g { margin-top: 14px; }
+  .czph-h { display: flex; align-items: baseline; gap: 8px; margin: 2px 2px 4px; }
+  .czph-h b { font-size: 14px; font-weight: 600; }
+  .czph-h small { font-size: 12px; color: #999; }
+  .czph-d { font-size: 13.5px; line-height: 1.45; color: #555; margin: 0 2px 8px; outline: none; min-height: 1.45em; white-space: pre-wrap; }
+  .czph-d:empty::before { content: attr(data-ph); color: #aaa; }
   .czv-mas img { width: 100%; display: block; border-radius: 12px; margin-bottom: 8px; break-inside: avoid; cursor: zoom-in; }
   .czv-empty { margin: 4px 0 2px; font-size: 13.5px; color: #9a9a9a; }
   .czv-web { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
@@ -4272,6 +4278,7 @@
 
 
 
+
 /* === MODE SOMBRE (généré par tools/dark-apply.py, ne pas modifier à la main) === */
   html[data-theme="dark"], html[data-theme="dark"] #v2, html[data-theme="dark"] #v2m {
     color-scheme: dark;
@@ -4307,6 +4314,8 @@
   html[data-theme="dark"] .lb-allp button.p1 { color: #ff6b5e; } html[data-theme="dark"] .lb-allp button.p2 { color: #f5a524; } html[data-theme="dark"] .lb-allp button.p3 { color: #7fa6f0; }
   html[data-theme="dark"] .lb-allp button.on { background: #f2f2f3; color: #111; }
   html[data-theme="dark"] .lb-pr.p2.p2 { background: #242426; color: #f5a524; }
+  html[data-theme="dark"] .czph-d.czph-d { color: #c7c7cc; }
+  html[data-theme="dark"] .czph-h.czph-h b { color: #f2f2f3; }
   html[data-theme="dark"] .vm-views.vm-views:has(.lb-hbtn) { background: none; }
   html[data-theme="dark"] .vm-views .lb-hbtn.lb-hbtn { background: #1c1c1e; color: #f2f2f3; }
   html[data-theme="dark"] .lb-hsearch.lb-hsearch, html[data-theme="dark"] .lb-mm.lb-mm, html[data-theme="dark"] .lb-md.lb-md { background: #1c1c1e; }
@@ -4911,6 +4920,8 @@ html[data-theme="dark"] .czv-seg { background: #242426; }
 html[data-theme="dark"] .czv-seg button { color: #9a9aa0; }
 html[data-theme="dark"] .czv-seg button.on { background: #1c1c1e; color: #f2f2f3; }
 html[data-theme="dark"] .czv-seg small { color: #9a9aa0; }
+html[data-theme="dark"] .czph-h small { color: #9a9aa0; }
+html[data-theme="dark"] .czph-d { color: #d2d2d6; }
 html[data-theme="dark"] .czv-empty { color: #9a9aa0; }
 html[data-theme="dark"] .czv-web a { background: #242426; color: #f2f2f3; }
 html[data-theme="dark"] .czv-sh { color: #9a9aa0; }
@@ -14753,7 +14764,7 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
     const tab = CZ.mtab === 'p' && imgs.length ? 'p' : (vids.length ? 'v' : (imgs.length ? 'p' : 'v'));
     const vidHtml = vids.length ? `<div class="czv-strip">${vids.map((u, i) => { const s = czLinkSrc(u), th = czThumbOf(r, u); return `<button type="button" class="czv-vid" data-czv-play="${i}" style="${th ? `background-image:url('${esc(th)}')` : `background:${czGrad(r.name + i)}`}" aria-label="Lire la vidéo ${i + 1}">${s.t === 'file' ? `<video class="czv-vfile" src="${esc(u)}#t=0.5" muted playsinline preload="metadata"></video>` : ''}</button>`; }).join('')}</div>` : '<p class="czv-empty">Aucune vidéo pour l\'instant.</p>';
     if (!isMobile()) return czDeskViewHtml(r, { isNext, ings, used, done, notBuy, vids, web, imgs, steps });
-    const phHtml = imgs.length ? `<div class="czv-mas">${imgs.map((u, i) => `<img src="${esc(u)}" alt="" loading="lazy" data-czp-img="${i}">`).join('')}</div>` : '<p class="czv-empty">Aucune photo pour l\'instant.</p>';
+    const phHtml = imgs.length ? czPhotosHtml(r, imgs, 'czv-mas') : '<p class="czv-empty">Aucune photo pour l\'instant.</p>';
     return `
       <div class="czv-hero${CZ.repos ? ' czrp' : ''}" data-czm-bn${cover ? ` style="background-image:url('${esc(cover)}');background-position:center ${czCoverY(r)}%"` : ` style="background:${czGrad(r.name)}"`}>${czReposBar()}
         <div class="czv-top">
@@ -14845,7 +14856,7 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
       </section>
       <section class="czm-sec">
         <div class="czv-sh"><span>Photos${imgs.length ? ` · ${imgs.length}` : ''}</span><button type="button" class="czd-allbuy" data-czp-upimg>+ Ajouter</button></div>
-        ${imgs.length ? `<div class="czm-mas">${imgs.map((u, i) => `<img src="${esc(u)}" alt="" loading="lazy" data-czp-img="${i}">`).join('')}</div>` : ''}
+        ${imgs.length ? czPhotosHtml(r, imgs, 'czm-mas') : ''}
         ${czMediaBar()}
       </section>
       ${r.description ? `<details class="czm-sec czv-desc"><summary>Description d'origine</summary><p>${esc(r.description)}</p></details>` : ''}
@@ -15197,6 +15208,16 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
     const row = (t, i) => `<div class="czv-step${done.includes(i) ? ' done' : ''}" data-czv-srow data-orig="${i}"><button type="button" class="czv-sn" data-czv-step="${i}" aria-label="${done.includes(i) ? 'Pas encore faite' : 'Étape faite'}"><b>${done.includes(i) ? I.check : i + 1}</b></button><div class="czv-sb"><div class="czv-stt" contenteditable="plaintext-only" spellcheck="false" data-czv-stt>${esc(t)}</div>${r.media?.['step:' + i] ? `<img class="czv-stimg" src="${esc(r.media['step:' + i])}" alt="" loading="lazy" data-czv-stepimg="${i}">` : ''}</div></div>`;
     return `<div class="czv-steps" data-czv-steps>${steps.map(row).join('')}<div class="czv-step czv-snew" data-czv-srow data-new><span class="czv-sn"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></b></span><div class="czv-sb"><div class="czv-stt" contenteditable="plaintext-only" spellcheck="false" data-czv-stt data-ph="${steps.length ? 'Ajouter une étape' : 'Écrire la première étape (Entrée pour la suivante)'}"></div></div></div></div>${steps.length ? '' : czFillHtml(r)}`;
   }
+  // galerie photos d'une recette, rangée par date (media._ph : { url: 'AAAA-MM-JJ' }), avec une description par date (media._phd : { date: texte })
+  function czPhotosHtml(r, imgs, cls) {
+    const md = r.media && typeof r.media === 'object' ? r.media : {}, ph = md._ph || {}, phd = md._phd || {};
+    const groups = {}; imgs.forEach((u, i) => { const d = ph[u] || ''; (groups[d] = groups[d] || []).push(i); });
+    const keys = Object.keys(groups).sort((a, b) => (!a) - (!b) || b.localeCompare(a));
+    const pics = ix => `<div class="${cls}">${ix.map(i => `<img src="${esc(imgs[i])}" alt="" loading="lazy" data-czp-img="${i}">`).join('')}</div>`;
+    if (keys.length === 1 && !keys[0]) return pics(groups['']);
+    return keys.map(d => `<div class="czph-g"><div class="czph-h"><b>${d ? esc(new Date(d + 'T12:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })) : 'Sans date'}</b><small>${groups[d].length} photo${groups[d].length > 1 ? 's' : ''}</small></div>
+      ${d ? `<div class="czph-d" contenteditable="plaintext-only" spellcheck="true" data-czv-phd="${d}" data-ph="Qui l'a fait, à quelle occasion…">${esc(phd[d] || '')}</div>` : ''}${pics(groups[d])}</div>`).join('');
+  }
   // notes libres de la recette (gardées dans media._notes, pas de nouvelle colonne)
   const czNotesOf = r => (r && r.media && typeof r.media === 'object' && typeof r.media._notes === 'string') ? r.media._notes : '';
   const czNotesHtml = r => `<div class="czv-notes" contenteditable="plaintext-only" spellcheck="true" data-czv-notes data-ph="Écrire ce que vous voulez : astuces, variantes, ce qui n'est pas dans la recette…">${esc(czNotesOf(r))}</div>`;
@@ -15507,6 +15528,14 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
       return;
     }
     if (t.matches?.('[data-czv-paste]')) { t.textContent = ''; return; }
+    if (t.matches?.('[data-czv-phd]')) {
+      const d = t.dataset.czvPhd, v = t.textContent.trim();
+      const media = { ...(r.media && typeof r.media === 'object' ? r.media : {}) }, phd = { ...(media._phd || {}) };
+      if ((phd[d] || '') === v) return;
+      if (v) phd[d] = v; else delete phd[d];
+      media._phd = phd; r.media = media; czUpd('cuisine_recipes', r.id, { media });
+      return;
+    }
     if (t.matches?.('[data-czv-notes]')) {
       const v = t.textContent.replace(/\s+$/, '');
       if (v === czNotesOf(r)) return;
@@ -17172,6 +17201,7 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
         if (!imgs.some(u => String(u).includes(`/n-${it.img.key}-`))) {
           const url = await lbStoreImage(await (await fetch(it.img.data)).blob(), `cuisine/${isP ? 'p/' : ''}${r.id}/n-${it.img.key}`);
           patch.images = [...imgs, url]; CI.czCovers = (CI.czCovers || 0) + 1;
+          if (!isP && /^\d{4}-\d{2}-\d{2}$/.test(it.img.date || '')) { const md = r.media && typeof r.media === 'object' ? r.media : {}; patch.media = { ...md, _ph: { ...(md._ph || {}), [url]: it.img.date } }; }
         }
       }
       if (Object.keys(patch).length) { const up = await sb.from(table).update(patch).eq('id', r.id); if (up.error) throw up.error; }
