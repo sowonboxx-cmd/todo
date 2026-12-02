@@ -3782,6 +3782,15 @@
   .czo-r:hover { background: #F5F4F1; } .czo-r.on { background: #F1EFEA; font-weight: 600; }
   .czo-r small { margin-left: auto; color: #999; font-size: 12.5px; }
   .czo-none { margin: 6px 8px; font-size: 13px; color: #999; }
+  .czo-btn { display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0; border: none; background: none; padding: 0; font: inherit; color: inherit; cursor: pointer; text-align: left; }
+  .czo-btn b { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .czo-btn b.ph { color: #999; font-weight: 400; }
+  .czo-btn small { color: #999; font-size: 12.5px; white-space: nowrap; }
+  .czo-btn svg:last-child { width: 14px; height: 14px; margin-left: auto; flex: none; fill: none; stroke: #999; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .czo-chip { cursor: pointer; }
+  .czo-r.czo-new, .czo-r.czo-clear { color: #2F62C9; font-weight: 600; }
+  .czo-r.czo-clear { color: #C8342B; font-weight: 500; }
+  .czo-r > svg { width: 16px; height: 16px; flex: none; }
   /* fiche recette ordinateur (A2) */
   .cz-page.czv.czd { background: #fff; }
   .czd-top { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; gap: 8px; padding: 14px 24px; background: rgba(255,255,255,.94); backdrop-filter: blur(8px); font-size: 14px; color: #8b8b8b; }
@@ -4218,6 +4227,7 @@
   .v-btop { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
   .v-btop .v-ttl { flex: 1; }
   .v-btop .v-when { font-size: 12.5px; }
+
 
 
 
@@ -4818,6 +4828,10 @@ html[data-theme="dark"] .czo-r:hover { background: #242426; }
 html[data-theme="dark"] .czo-r.on { background: #242426; }
 html[data-theme="dark"] .czo-r small { color: #9a9aa0; }
 html[data-theme="dark"] .czo-none { color: #9a9aa0; }
+html[data-theme="dark"] .czo-btn b.ph { color: #9a9aa0; }
+html[data-theme="dark"] .czo-btn small { color: #9a9aa0; }
+html[data-theme="dark"] .czo-btn svg:last-child { stroke: #9a9aa0; }
+html[data-theme="dark"] .czo-r.czo-clear { color: #ff6b5e; }
 html[data-theme="dark"] .cz-page.czv.czd { background: #1c1c1e; }
 html[data-theme="dark"] .czd-top { background: rgba(28,28,30,0.94); color: #9a9aa0; }
 html[data-theme="dark"] .czd-top b { color: #f2f2f3; }
@@ -13852,7 +13866,7 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
     group: false,
     recentOpen: LS.get('cz_recent', false),     // section « Cochés récemment » dépliée ?
     rview: LS.get('cz_rview', 'grid'),          // grid | list
-    origin: '', imp: '', rtype: '',
+    origin: '', cont: '', imp: '', rtype: '',
     open: null,                                 // id de la recette ouverte
     edit: false,                                // fiche en mode modification (mobile)
     mtab: 'v',                                  // fiche : onglet Vidéos (v) / Photos (p)
@@ -14255,6 +14269,7 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
     const q = czNorm(CZ.rq);
     let rows = CZ.recipes.slice();
     if (CZ.rtype) rows = rows.filter(r => (CZ.rtype === 'next' ? r.kind === 'next' : r.kind !== 'next'));
+    if (CZ.cont) rows = rows.filter(r => czCont(r) === CZ.cont);
     if (CZ.origin) rows = rows.filter(r => (r.origin || '') === CZ.origin);
     if (CZ.imp) rows = rows.filter(r => (r.importance || '') === CZ.imp);
     if (q) {
@@ -14311,19 +14326,67 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
     jm: '<rect width="30" height="20" fill="#009B3A"/><path d="M0 0l30 20M30 0L0 20" stroke="#FED100" stroke-width="3.5"/><path d="M0 0v20l13-10zM30 0v20l-13-10z" fill="#000"/>',
   };
   const CZ_FLAG_KEYS = [['cn', 'chin'], ['it', 'ital'], ['jp', 'japon'], ['fr', 'fran'], ['th', 'thai'], ['kr', 'core'], ['kr', 'korea'], ['mx', 'mexi'], ['cm', 'camer'], ['in', 'inde'], ['in', 'indien'], ['lb', 'liban'], ['vn', 'viet'], ['es', 'espagn'], ['gr', 'grec'], ['gr', 'grece'], ['ma', 'maroc'], ['pe', 'peru'], ['sn', 'senegal'], ['us', 'americ'], ['us', 'etats'], ['us', 'usa'], ['us', 'hawai'], ['tr', 'turc'], ['tr', 'turqu'], ['gb', 'angl'], ['gb', 'royaume'], ['gb', 'brit'], ['de', 'allem'], ['pt', 'portug'], ['br', 'bresil'], ['ci', 'ivoir'], ['ci', 'cote'], ['ng', 'nigeria'], ['id', 'indones'], ['ph', 'philipp'], ['tw', 'taiw'], ['ht', 'haiti'], ['dz', 'alger'], ['tn', 'tunis'], ['jm', 'jamai']];
+  // pays (ordre alphabétique) rangés par continent — l'origine d'une recette est un pays, le continent en découle
+  const CZ_GEO = {
+    'Afrique': "Afrique du Sud,Algérie,Angola,Bénin,Botswana,Burkina Faso,Burundi,Cameroun,Cap-Vert,Centrafrique,Comores,Congo,Côte d'Ivoire,Djibouti,Égypte,Érythrée,Éthiopie,Gabon,Gambie,Ghana,Guinée,Guinée équatoriale,Guinée-Bissau,Kenya,Lesotho,Liberia,Libye,Madagascar,Malawi,Mali,Maroc,Maurice,Mauritanie,Mozambique,Namibie,Niger,Nigeria,Ouganda,RD Congo,Réunion,Rwanda,Sénégal,Seychelles,Sierra Leone,Somalie,Soudan,Soudan du Sud,Tanzanie,Tchad,Togo,Tunisie,Zambie,Zimbabwe",
+    'Amérique du Nord': "Canada,Costa Rica,États-Unis,Guatemala,Honduras,Mexique,Nicaragua,Panama,Salvador",
+    'Amérique du Sud': "Argentine,Bolivie,Brésil,Chili,Colombie,Équateur,Guyane,Paraguay,Pérou,Uruguay,Venezuela",
+    'Caraïbes': "Antilles,Bahamas,Barbade,Cuba,Guadeloupe,Haïti,Jamaïque,Martinique,Porto Rico,République dominicaine,Trinité-et-Tobago",
+    'Asie': "Afghanistan,Arabie saoudite,Arménie,Azerbaïdjan,Bangladesh,Birmanie,Cambodge,Chine,Corée du Nord,Corée du Sud,Émirats arabes unis,Géorgie,Hong Kong,Inde,Indonésie,Irak,Iran,Israël,Japon,Jordanie,Kazakhstan,Koweït,Laos,Liban,Malaisie,Mongolie,Népal,Ouzbékistan,Pakistan,Palestine,Philippines,Qatar,Singapour,Sri Lanka,Syrie,Taïwan,Thaïlande,Turquie,Viêt Nam,Yémen",
+    'Europe': "Albanie,Allemagne,Angleterre,Autriche,Belgique,Bosnie-Herzégovine,Bulgarie,Croatie,Danemark,Écosse,Espagne,Estonie,Finlande,France,Grèce,Hongrie,Irlande,Islande,Italie,Lettonie,Lituanie,Luxembourg,Malte,Norvège,Pays-Bas,Pologne,Portugal,Roumanie,Royaume-Uni,Russie,Serbie,Slovaquie,Slovénie,Suède,Suisse,Tchéquie,Ukraine",
+    'Océanie': "Australie,Fidji,Hawaï,Nouvelle-Calédonie,Nouvelle-Zélande,Papouasie-Nouvelle-Guinée,Polynésie française,Samoa,Tahiti",
+  };
+  const CZ_CONTS = Object.keys(CZ_GEO);
+  const CZ_COUNTRY = {}; CZ_CONTS.forEach(c => CZ_GEO[c].split(',').forEach(n => { CZ_COUNTRY[n] = c; }));
+  const czCountryCont = n => { if (!n) return ''; if (CZ_COUNTRY[n]) return CZ_COUNTRY[n]; const k = czNorm(n); const f = Object.keys(CZ_COUNTRY).find(x => czNorm(x) === k); return f ? CZ_COUNTRY[f] : ''; };
+  // continent d'une recette : celui du pays, sinon celui choisi à l'ajout d'une origine hors liste
+  const czCont = r => czCountryCont(r.origin) || (r.origin && r.media && r.media._continent) || '';
   function czFlag(origin) {
     const n = czNorm(origin).replace(/[^a-z]/g, '');
     const k = (CZ_FLAG_KEYS.find(([, w]) => n.startsWith(w)) || [])[0];
     return k ? `<span class="czf"><svg viewBox="0 0 30 20" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${CZ_FLAGS[k]}</svg></span>` : `<span class="czf none">${esc((origin || '?').slice(0, 2).toUpperCase())}</span>`;
   }
   function czOriginBar() {
-    const all = CZ.recipes;
+    const all = CZ.recipes.filter(r => !CZ.cont || czCont(r) === CZ.cont);
     const cnt = {}; all.forEach(r => { if (r.origin) cnt[r.origin] = (cnt[r.origin] || 0) + 1; });
     const ors = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a] || a.localeCompare(b, 'fr'));
     const top = ors.slice(0, 7); if (CZ.origin && !top.includes(CZ.origin)) top.push(CZ.origin);
     const chip = o => `<button type="button" class="czo${CZ.origin === o ? ' on' : ''}" data-cz-origin="${esc(o)}">${czFlag(o)}<span>${esc(o)}</span><small>${cnt[o] || 0}</small></button>`;
     return `<div class="czo-bar"><button type="button" class="czo${CZ.origin ? '' : ' on'}" data-cz-origin=""><span>Tout</span><small>${all.length}</small></button>${top.map(chip).join('')}
       ${ors.length > 7 ? `<button type="button" class="czo-all" data-cz-allorigins>${LBI.filter}<span>Tous les pays</span><b>${ors.length}</b></button>` : ''}</div>`;
+  }
+  // choisir l'origine d'une recette : pays par ordre alphabétique (avec leur continent), recherche, ou ajout d'un pays hors liste
+  function czOriginPick(anchor, r) {
+    const used = CZ.recipes.filter(x => x.origin && !czCountryCont(x.origin));
+    const names = [...new Set([...Object.keys(CZ_COUNTRY), ...used.map(x => x.origin)])].sort((a, b) => a.localeCompare(b, 'fr'));
+    const contOf = n => czCountryCont(n) || (used.find(x => x.origin === n)?.media || {})._continent || '';
+    const row = n => `<button type="button" role="menuitemradio" aria-checked="${r.origin === n}" class="czo-r${r.origin === n ? ' on' : ''}" data-czo-set="${esc(n)}">${czFlag(n)}<span>${esc(n)}</span><small>${esc(contOf(n))}</small></button>`;
+    const list = q => {
+      const k = czNorm(q.trim());
+      const hit = names.filter(n => !k || czNorm(n).includes(k));
+      const exact = k && names.some(n => czNorm(n) === k);
+      return `${!k && r.origin ? `<button type="button" class="czo-r czo-clear" data-czo-set="">${I.x}<span>Retirer l'origine</span></button>` : ''}
+        ${k && !exact ? `<button type="button" class="czo-r czo-new" data-czo-new="${esc(q.trim())}">${I.plus}<span>Ajouter « ${esc(q.trim())} »</span></button>` : ''}
+        ${hit.map(row).join('') || (k ? '' : '<p class="czo-none">Aucun pays.</p>')}`;
+    };
+    const { m, close } = floatMenu(anchor, `<label class="czo-q">${I.search}<input type="text" placeholder="Chercher ou ajouter un pays…" autocomplete="off" aria-label="Chercher ou ajouter un pays"></label><div class="czo-list">${list('')}</div>`, 'czo-pop');
+    const inp = m.querySelector('input'), box = m.querySelector('.czo-list');
+    inp.addEventListener('input', () => { box.innerHTML = list(inp.value); });
+    const save = async (origin, cont) => {
+      close();
+      const patch = { origin: origin || null };
+      if (origin && cont) patch.media = { ...(r.media || {}), _continent: cont };
+      Object.assign(r, patch); czRenderPage(); v2Render();
+      await czUpd('cuisine_recipes', r.id, patch);
+    };
+    m.addEventListener('click', e => {
+      const b = e.target.closest('[data-czo-set]'); if (b) { save(b.dataset.czoSet); return; }
+      const nw = e.target.closest('[data-czo-new]');
+      if (nw) { const name = nw.dataset.czoNew; box.innerHTML = `<div class="czo-h">« ${esc(name)} » · quel continent ?</div>${CZ_CONTS.map(c => `<button type="button" class="czo-r" data-czo-cont="${esc(c)}"><span>${esc(c)}</span></button>`).join('')}`; box.dataset.name = name; return; }
+      const c = e.target.closest('[data-czo-cont]'); if (c) save(box.dataset.name, c.dataset.czoCont);
+    });
+    if (!isMobile()) setTimeout(() => inp.focus(), 20);
+    m.querySelector('.czo-r.on')?.scrollIntoView({ block: 'center' });
   }
   function czOriginPop(anchor) {
     const all = CZ.recipes;
@@ -14372,7 +14435,7 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
       <div class="cz-ctrls cz-rctrls"><div class="cz-chips">${czRFilterBtn()}</div><span class="cz-sp"></span>${czSortBtn('recipe')}${view}</div>
       <div data-cz-rlist>${czRecipeListHtml(kind)}</div>`;
   }
-  const czRFilterN = () => (CZ.rtype ? 1 : 0) + (CZ.imp ? 1 : 0) + (CZ.origin ? 1 : 0);
+  const czRFilterN = () => (CZ.rtype ? 1 : 0) + (CZ.imp ? 1 : 0) + (CZ.cont ? 1 : 0) + (CZ.origin ? 1 : 0);
   const czRFilterBtn = () => { const n = czRFilterN(); return `<button type="button" class="cz-fbtn${n ? ' on' : ''}" data-cz-rfilter>${LBI.filter}<span>Filtres</span>${n ? `<b>${n}</b>` : ''}</button>`; };
   // ordi : « + Recette / + Next », tri ou Filtres, puis galerie / liste tout à droite — sur la ligne des onglets
   function czHeadTools() {
@@ -14380,6 +14443,14 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
     if (V.cz === 'courses') return `<span class="cz-hgap"></span>${czCoursesCtrls(false)}`;
     const view = `<div class="v-seg cz-viewsw"><button type="button" class="${CZ.rview === 'grid' ? 'on' : ''}" data-cz-rview="grid" aria-label="Galerie">${CZI.grid}</button><button type="button" class="${CZ.rview === 'list' ? 'on' : ''}" data-cz-rview="list" aria-label="Liste">${CZI.list}</button></div>`;
     return `<span class="cz-hgap"></span><button type="button" class="cz-newbtn dark" data-cz-newrecipe>${I.plus}Ajouter une recette</button><span class="cz-hgap"></span>${czRFilterBtn()}${czSortBtn('recipe')}${view}`;
+  }
+  // filtres : continent, puis les pays de ce continent
+  function czGeoFields(all, withCountries) {
+    const conts = CZ_CONTS.filter(c => all.some(r => czCont(r) === c));
+    const inC = all.filter(r => !CZ.cont || czCont(r) === CZ.cont);
+    const ors = [...new Set(inC.map(r => r.origin).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'fr'));
+    return `${conts.length ? `<div class="vm-field"><span>Continent</span><div class="lb-fchips">${['', ...conts].map(v => `<button type="button" class="${(CZ.cont || '') === v ? 'on' : ''}" data-cz-cont="${esc(v)}">${esc(v || 'Tous')}${v ? ` <small>${all.filter(r => czCont(r) === v).length}</small>` : ''}</button>`).join('')}</div></div>` : ''}
+      ${withCountries && ors.length ? `<div class="vm-field"><span>Pays</span><div class="lb-fchips">${['', ...ors].map(v => `<button type="button" class="${(CZ.origin || '') === v ? 'on' : ''}" data-cz-origin="${esc(v)}">${v ? czFlag(v) : ''}${esc(v || 'Tous')}${v ? ` <small>${inC.filter(r => r.origin === v).length}</small>` : ''}</button>`).join('')}</div></div>` : ''}`;
   }
   // filtre unique Recettes : type (Recette / Next recette), importance, origine — feuille sur téléphone, petite fenêtre sur ordi
   function czNFilterHtml(sheet) {
@@ -14392,7 +14463,7 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
     return `${sheet ? `<div class="vm-grab"></div>` : ''}<h3 class="cz-fh">Filtres<button type="button" data-czn-reset>Réinitialiser</button></h3>
       <div class="vm-field"><span>Afficher</span><div class="lb-fchips">${types.map(([v, l, c]) => `<button type="button" class="${(CZ.rtype || '') === v ? 'on' : ''}" data-cz-rtype="${v}">${l} <small>${c}</small></button>`).join('')}</div></div>
       <div class="vm-field"><span>Importance</span><div class="lb-fchips">${['', ...CZ_IMP].map(v => `<button type="button" class="${CZ.imp === v ? 'on' : ''}" data-cz-imp="${v}">${v ? `<i class="czf-dot" style="background:${dot[v]}"></i>${v} <small>${all.filter(r => r.importance === v).length}</small>` : 'Toutes'}</button>`).join('')}</div></div>
-      ${sheet && ors.length ? `<div class="vm-field"><span>Origine</span><div class="lb-fchips">${['', ...ors].map(v => `<button type="button" class="${(CZ.origin || '') === v ? 'on' : ''}" data-cz-origin="${esc(v)}">${v ? czFlag(v) : ''}${esc(v || 'Toutes')}${v ? ` <small>${all.filter(r => r.origin === v).length}</small>` : ''}</button>`).join('')}</div></div>` : ''}
+      ${czGeoFields(all, sheet)}
       ${sheet ? `<button type="button" class="cz-fgo" data-vm-sheet-close>Voir ${n} recette${n > 1 ? 's' : ''}</button>` : ''}`;
   }
   function czNFilterOpen(anchor) {
@@ -14414,10 +14485,10 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
     if (!open && !(sh.classList.contains('open') && sh.querySelector('[data-cz-freset]'))) return;
     const all = CZ.recipes.filter(r => r.kind !== 'next');
     const ors = [...new Set(all.map(r => r.origin).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'fr'));
-    const n = all.filter(r => !CZ.origin || r.origin === CZ.origin).length;
+    const n = all.filter(r => (!CZ.cont || czCont(r) === CZ.cont) && (!CZ.origin || r.origin === CZ.origin)).length;
     sh.dataset.czf = '';
     sh.innerHTML = `<div class="vm-grab"></div><h3 class="cz-fh">Filtres<button type="button" data-cz-freset>Réinitialiser</button></h3>
-      <div class="vm-field"><span>Origine</span><div class="lb-fchips">${['', ...ors].map(v => `<button type="button" class="${(CZ.origin || '') === v ? 'on' : ''}" data-cz-origin="${esc(v)}">${v ? czFlag(v) : ''}${esc(v || 'Toutes')}${v ? ` <small>${all.filter(r => r.origin === v).length}</small>` : ''}</button>`).join('')}</div></div>
+      ${czGeoFields(all, true)}
       <button type="button" class="cz-fgo" data-vm-sheet-close>Voir ${n} recette${n > 1 ? 's' : ''}</button>`;
     if (open) { sh.classList.add('open'); bd?.classList.add('open'); }
   }
@@ -14678,7 +14749,7 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
     const notBuy = ings.filter(x => !x.p.to_buy).length;
     const vids = czVideos(r), web = czWebLinks(r), imgs = r.images || [];
     const cover = czCoverOf(r), steps = czSteps(r);
-    const chips = [isNext && r.importance ? `<span class="imp">${esc(r.importance)}</span>` : '', r.origin ? `<span>${esc(r.origin)}</span>` : '', r.minutes ? `<span>${r.minutes} min</span>` : '', ...(r.types || []).slice(0, 2).map(t => `<span>${esc(t)}</span>`)].join('');
+    const chips = [isNext && r.importance ? `<span class="imp">${esc(r.importance)}</span>` : '', r.origin ? `<span class="czo-chip" data-czo-pick>${esc(r.origin)}</span>` : '', r.minutes ? `<span>${r.minutes} min</span>` : '', ...(r.types || []).slice(0, 2).map(t => `<span>${esc(t)}</span>`)].join('');
     const tab = CZ.mtab === 'p' && imgs.length ? 'p' : (vids.length ? 'v' : (imgs.length ? 'p' : 'v'));
     const vidHtml = vids.length ? `<div class="czv-strip">${vids.map((u, i) => { const s = czLinkSrc(u), th = czThumbOf(r, u); return `<button type="button" class="czv-vid" data-czv-play="${i}" style="${th ? `background-image:url('${esc(th)}')` : `background:${czGrad(r.name + i)}`}" aria-label="Lire la vidéo ${i + 1}">${s.t === 'file' ? `<video class="czv-vfile" src="${esc(u)}#t=0.5" muted playsinline preload="metadata"></video>` : ''}</button>`; }).join('')}</div>` : '<p class="czv-empty">Aucune vidéo pour l\'instant.</p>';
     if (!isMobile()) return czDeskViewHtml(r, { isNext, ings, used, done, notBuy, vids, web, imgs, steps });
@@ -14731,7 +14802,7 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
   function czDeskViewHtml(r, o) {
     const { isNext, ings, used, done, notBuy, vids, web, imgs, steps } = o;
     const cover = czCoverOf(r);
-    const chips = [isNext && r.importance ? `<span class="imp imp-${czNorm(r.importance).replace(/[^a-z]/g, '')}">${esc(r.importance)}</span>` : '', r.origin ? `<span>${czFlag(r.origin)}${esc(r.origin)}</span>` : '', r.minutes ? `<span>${r.minutes} min</span>` : '', ...(r.types || []).map(t => `<span>${esc(t)}</span>`), ...(r.tags || []).map(t => `<span>${esc(t)}</span>`)].join('');
+    const chips = [isNext && r.importance ? `<span class="imp imp-${czNorm(r.importance).replace(/[^a-z]/g, '')}">${esc(r.importance)}</span>` : '', r.origin ? `<span class="czo-chip" data-czo-pick>${czFlag(r.origin)}${esc(r.origin)}</span>` : '', r.minutes ? `<span>${r.minutes} min</span>` : '', ...(r.types || []).map(t => `<span>${esc(t)}</span>`), ...(r.tags || []).map(t => `<span>${esc(t)}</span>`)].join('');
     const vcards = vids.map((u, i) => { const s = czLinkSrc(u), th = czThumbOf(r, u); return `<button type="button" class="czv-vid" data-czv-play="${i}" style="${th ? `background-image:url('${esc(th)}')` : `background:${czGrad(r.name + i)}`}" aria-label="Lire la vidéo ${i + 1}">${s.t === 'file' ? `<video class="czv-vfile" src="${esc(u)}#t=0.5" muted playsinline preload="metadata"></video>` : ''}</button>`; }).join('');
     return `<div class="czm" role="document">
       <div class="czm-bn${CZ.repos ? ' czrp' : ''}" data-czm-bn${cover ? ` style="background-image:url('${esc(cover)}');background-position:center ${czCoverY(r)}%"` : ` style="background:${czGrad(r.name)}"`}>${czReposBar()}
@@ -14931,7 +15002,6 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
     const ings = CZ.items.filter(i => i.recipe_id === r.id).map(i => czProd(i.product_id)).filter(p => p && !p.is_archived).sort(czByName);
     const notBuy = ings.filter(p => !p.to_buy).length;
     const isNext = r.kind === 'next';
-    const origins = [...new Set(CZ.recipes.map(x => x.origin).filter(Boolean))];
     czPage.innerHTML = `
       <div class="cz-page-top">
         <button type="button" class="cz-back" data-czp-close>${CZI.back}<span>${isNext ? 'Next recettes' : 'Recettes'}</span></button>
@@ -14951,12 +15021,11 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
           <div class="cz-props">
             ${isNext
               ? `<label><span>Importance</span><select data-czp-f="importance">${['', ...CZ_IMP, 'Done - Top', 'Done - Moyen'].map(v => `<option value="${v}"${(r.importance || '') === v ? ' selected' : ''}>${v || '—'}</option>`).join('')}</select></label>`
-              : `<label><span>Origine</span><input type="text" data-czp-f="origin" value="${esc(r.origin || '')}" list="cz-origins" placeholder="—"></label>
+              : `<label><span>Origine</span><button type="button" class="czo-btn" data-czo-pick>${r.origin ? `${czFlag(r.origin)}<b>${esc(r.origin)}</b>${czCont(r) ? `<small>${esc(czCont(r))}</small>` : ''}` : '<b class="ph">Choisir un pays</b>'}${LB_CHEV.dn}</button></label>
                  <label><span>Type</span><input type="text" data-czp-f="types" value="${esc((r.types || []).join(', '))}" placeholder="Plat, Entrée…"></label>
                  <label><span>Temps</span><input type="number" inputmode="numeric" min="0" data-czp-f="minutes" value="${r.minutes ?? ''}" placeholder="—"><em>min</em></label>
                  <label><span>Moments</span><input type="text" data-czp-f="tags" value="${esc((r.tags || []).join(', '))}" placeholder="Dinner, Lunch…"></label>`}
           </div>
-          <datalist id="cz-origins">${origins.map(o => `<option value="${esc(o)}">`).join('')}</datalist>
           <div class="cz-sec">Recette</div>
           <textarea class="cz-notes" data-czp-f="notes" rows="5" placeholder="Étapes, astuces, quantités…">${esc(r.notes || '')}</textarea>
           <div class="cz-sec">Ingrédients <small>${ings.length || ''}</small></div>
@@ -15231,7 +15300,7 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
     const fk = t.closest('[data-czf-kind]'); if (fk) { CZ.kind = fk.dataset.czfKind; CZ.rayon = ''; LS.set('cz_kind2', CZ.kind); v2Render(); czCFilterRefresh(); return; }
     const fr = t.closest('[data-czf-ray]'); if (fr) { CZ.rayon = fr.dataset.czfRay; v2Render(); czCFilterRefresh(); return; }
     if (t.closest('[data-czf-reset]')) { CZ.kind = 'all'; CZ.rayon = ''; LS.set('cz_kind2', 'all'); v2Render(); czCFilterRefresh(); return; }
-    if (t.closest('[data-czn-reset]')) { CZ.imp = ''; CZ.rtype = ''; CZ.origin = ''; v2Render(); czNFilterRefresh(); return; }
+    if (t.closest('[data-czn-reset]')) { CZ.imp = ''; CZ.rtype = ''; CZ.origin = ''; CZ.cont = ''; v2Render(); czNFilterRefresh(); return; }
     const rt = t.closest('[data-cz-rtype]'); if (rt) { CZ.rtype = rt.dataset.czRtype; v2Render(); czNFilterRefresh(); return; }
     const nf = t.closest('[data-cz-rfilter],[data-cz-nfilter]'); if (nf) { czNFilterOpen(nf); return; }
     if (t.closest('[data-cz-recent]')) { CZ.recentOpen = !CZ.recentOpen; LS.set('cz_recent', CZ.recentOpen); czRefreshList(); return; }
@@ -15245,9 +15314,12 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
     if (rv) { CZ.rview = rv.dataset.czRview; LS.set('cz_rview', CZ.rview); v2Render(); return; }
     if (t.closest('[data-cz-filters]')) { czFilterSheet(true); return; }
     const ao = t.closest('[data-cz-allorigins]'); if (ao) { czOriginPop(ao); return; }
-    if (t.closest('[data-cz-freset]')) { CZ.origin = ''; v2Render(); return; }
+    if (t.closest('[data-cz-freset]')) { CZ.origin = ''; CZ.cont = ''; v2Render(); czFilterSheet(false); return; }
+    const ct = t.closest('[data-cz-cont]');
+    if (ct) { CZ.cont = ct.dataset.czCont; if (CZ.origin && CZ.cont && czCountryCont(CZ.origin) !== CZ.cont && !CZ.recipes.some(r => r.origin === CZ.origin && czCont(r) === CZ.cont)) CZ.origin = ''; v2Render(); czNFilterRefresh(); czFilterSheet(false); return; }
+    const opk = t.closest('[data-czo-pick]'); if (opk) { const r = czById(CZ.open); if (r) czOriginPick(opk, r); return; }
     const og = t.closest('[data-cz-origin]');
-    if (og) { CZ.origin = og.dataset.czOrigin; v2Render(); czNFilterRefresh(); return; }
+    if (og) { CZ.origin = og.dataset.czOrigin; v2Render(); czNFilterRefresh(); czFilterSheet(false); return; }
     const sm = t.closest('[data-cz-sortmenu]');
     if (sm) {
       const kind = sm.dataset.czSortmenu, cur = czSortOf(kind);
