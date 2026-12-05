@@ -8250,9 +8250,21 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
       if (phone) { closeAllPhoneSheets(phone, null); closeMobileProjectsOverview(phone); }
       if (desktop) closeDesktopProjectsOverview();
       const scope = phone || desktop || document;
-      scope.querySelectorAll('[data-tabgroup] .dt[data-tab="today"]').forEach(dt => dt.click());
+      TAB_AUTO = true; scope.querySelectorAll('[data-tabgroup] .dt[data-tab="today"]').forEach(dt => dt.click()); TAB_AUTO = false;
+      autoOverdue();
     });
   });
+  // Today vide (plus rien à faire) et des tâches en retard : on ouvre directement Overdue,
+  // sauf si l'utilisateur a choisi Today lui-même
+  var TAB_AUTO = false, TAB_LEFT = { today: 0, overdue: 0 };
+  function autoOverdue() {
+    if (TAB_LEFT.today || !TAB_LEFT.overdue) return;
+    document.querySelectorAll('[data-tabgroup]').forEach(group => {
+      const act = group.querySelector('.dt.active'), od = group.querySelector('.dt[data-tab="overdue"]');
+      if (!act || !od || act.dataset.tab !== 'today' || group.dataset.todayPin) return;
+      TAB_AUTO = true; od.click(); TAB_AUTO = false;
+    });
+  }
 
   document.querySelectorAll('[data-tabgroup]').forEach(group => {
     const scope = group.closest('.m-content') || group.parentElement;
@@ -8261,6 +8273,7 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
         group.querySelectorAll('.dt').forEach(x => x.classList.remove('active'));
         dt.classList.add('active');
         const tab = dt.dataset.tab;
+        if (!TAB_AUTO) { if (tab === 'today') group.dataset.todayPin = '1'; else delete group.dataset.todayPin; }
         scope.querySelectorAll('.task-list[data-tab], .m-tasks[data-tab]').forEach(list => {
           list.classList.toggle('is-active', list.dataset.tab === tab);
         });
@@ -9364,6 +9377,9 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
       else if (list.dataset.tab !== 'all') sortIncomplete(list); // "All" garde l'ordre de création, pas le tri heure/priorité
     });
     document.querySelectorAll('.phone').forEach(phone => updateTasksSummary(phone));
+    const left = k => topLevelTodos.filter(t => !t.is_done && (isDailyRepeat(t) ? 'today' : classifyDue(t.due_date)) === k).length;
+    TAB_LEFT = { today: left('today'), overdue: left('overdue') };
+    autoOverdue();
 
     updateGlobalRemainingCount();
   }
