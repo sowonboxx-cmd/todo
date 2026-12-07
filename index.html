@@ -7138,6 +7138,46 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
   function tdWireSubtaskEdit(sheet, todoId, list) {
     if (list.dataset.stWired) return; // délégation : une seule fois par liste
     list.dataset.stWired = '1';
+    // case à cocher et suppression : délégués, pour marcher aussi sur les lignes ajoutées à la volée
+    list.addEventListener('click', async (e) => {
+      const sheet = list._stSheet, todoId = list._stTodo;
+      const cb = e.target.closest('[data-subtask-checkbox]');
+      if (cb && list.contains(cb)) {
+        e.stopPropagation();
+        const row = cb.closest('.td-subtask-row');
+        const subtaskId = row.dataset.subtaskId; if (!subtaskId) return;
+        const s = cachedSubtasks.find(x => x.id === subtaskId);
+        const nowDone = !cb.classList.contains('done');
+        if (s && s.repeat_rule && nowDone) {
+          const nextDate = computeNextOccurrence(s.repeat_rule, s.due_date);
+          if (nextDate) {
+            await sb.from('subtasks').update({ due_date: nextDate, is_done: false }).eq('id', subtaskId);
+            s.due_date = nextDate; s.is_done = false;
+            renderTdSubtasks(list._stSheet, list._stTodo);
+            return;
+          }
+        }
+        await sb.from('subtasks').update({ is_done: nowDone }).eq('id', subtaskId);
+        if (s) s.is_done = nowDone;
+        renderTdSubtasks(list._stSheet, list._stTodo); // re-tri : la case cochée descend en bas
+        return;
+      }
+      const btn = e.target.closest('[data-subtask-remove]'); // premier clic = confirmation, second = suppression
+      if (btn && list.contains(btn)) {
+        e.stopPropagation();
+        if (!btn.classList.contains('confirming')) {
+          btn.classList.add('confirming');
+          btn.textContent = '?';
+          setTimeout(() => { btn.classList.remove('confirming'); btn.innerHTML = CLOSE_ICON_SVG; }, 2500);
+          return;
+        }
+        const subtaskId = btn.dataset.subtaskRemove;
+        const { error } = await sb.from('subtasks').update({ is_archived: true }).eq('id', subtaskId);
+        if (error) { console.error('Erreur de suppression de la sous-tâche :', error); return; }
+        cachedSubtasks = cachedSubtasks.filter(x => x.id !== subtaskId);
+        renderTdSubtasks(list._stSheet, list._stTodo);
+      }
+    });
     // Entrée : la nouvelle ligne est créée et focalisée tout de suite (sinon l'iPhone ferme le clavier),
     // l'enregistrement se fait ensuite. Sur iPhone, Entrée arrive parfois seulement en « beforeinput ».
     let stEnterAt = 0;
@@ -7148,7 +7188,7 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
       const row = ed.closest('.td-subtask-row');
       const next = row.nextElementSibling?.classList.contains('td-st-draft') ? row.nextElementSibling.querySelector('[data-subtask-edit]') : tdStDraft(row);
       next.focus();
-      tdStCommit(sheet, todoId, ed);
+      tdStCommit(list._stSheet, list._stTodo, ed);
     };
     list.addEventListener('beforeinput', (e) => {
       const ed = e.target.closest?.('[data-subtask-edit]'); if (!ed) return;
@@ -7176,7 +7216,7 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
           await sb.from('subtasks').update({ is_archived: true }).eq('id', id);
           cachedSubtasks = cachedSubtasks.filter(x => x.id !== id);
         }
-        if (box && !box.querySelector('.td-subtask-row')) renderTdSubtasks(sheet, todoId); // plus rien : la ligne « Ajouter une sous-tâche » revient
+        if (box && !box.querySelector('.td-subtask-row')) renderTdSubtasks(list._stSheet, list._stTodo); // plus rien : la ligne « Ajouter une sous-tâche » revient
         return;
       }
       if (e.key === 'Escape') { e.stopPropagation(); ed.blur(); }
@@ -7186,7 +7226,12 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
       const row = ed.closest('.td-subtask-row');
       if (!row || row.dataset.gone || !row.isConnected) return;
       if (row.classList.contains('td-st-draft') && !tdStText(ed)) { row.dataset.gone = '1'; row.remove(); return; } // ligne laissée vide : elle disparaît
-      await tdStCommit(sheet, todoId, ed);
+      await tdStCommit(list._stSheet, list._stTodo, ed);
+      // on a quitté la liste : on la redessine pour que les lignes ajoutées se déplacent comme les autres
+      setTimeout(() => {
+        if (list.contains(document.activeElement) || !list.isConnected) return;
+        if (list.querySelector('.td-subtask-row[data-subtask-id]:not([data-dw])')) renderTdSubtasks(list._stSheet, list._stTodo);
+      }, 50);
     });
     list.addEventListener('paste', (e) => { // on colle du texte brut, sur une ligne
       const ed = e.target.closest?.('[data-subtask-edit]'); if (!ed) return;
@@ -7232,50 +7277,11 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
       const doneList = list.querySelector('[data-td-subtasks-done-list]');
       doneList.style.display = doneList.style.display === 'none' ? 'block' : 'none';
     });
-    list.querySelectorAll('[data-subtask-checkbox]').forEach(cb => {
-      cb.addEventListener('click', async (e) => {
-        e.stopPropagation();
-        const row = cb.closest('.td-subtask-row');
-        const subtaskId = row.dataset.subtaskId;
-        const s = cachedSubtasks.find(x => x.id === subtaskId);
-        const nowDone = !cb.classList.contains('done');
-
-        if (s && s.repeat_rule && nowDone) {
-          const nextDate = computeNextOccurrence(s.repeat_rule, s.due_date);
-          if (nextDate) {
-            await sb.from('subtasks').update({ due_date: nextDate, is_done: false }).eq('id', subtaskId);
-            s.due_date = nextDate;
-            s.is_done = false;
-            renderTdSubtasks(sheet, todoId);
-            return;
-          }
-        }
-
-        await sb.from('subtasks').update({ is_done: nowDone }).eq('id', subtaskId);
-        if (s) s.is_done = nowDone;
-        renderTdSubtasks(sheet, todoId); // re-tri : la case cochée descend en bas
-      });
-    });
+    list._stTodo = todoId; list._stSheet = sheet;
     tdWireSubtaskEdit(sheet, todoId, list);
-    // suppression : premier clic = demande de confirmation, second clic = suppression réelle
-    list.querySelectorAll('[data-subtask-remove]').forEach(btn => {
-      btn.addEventListener('click', async (e) => {
-        e.stopPropagation();
-        if (!btn.classList.contains('confirming')) {
-          btn.classList.add('confirming');
-          btn.textContent = '?';
-          setTimeout(() => { btn.classList.remove('confirming'); btn.innerHTML = CLOSE_ICON_SVG; }, 2500);
-          return;
-        }
-        const subtaskId = btn.dataset.subtaskRemove;
-        const { error } = await sb.from('subtasks').update({ is_archived: true }).eq('id', subtaskId);
-        if (error) { console.error('Erreur de suppression de la sous-tâche :', error); return; }
-        cachedSubtasks = cachedSubtasks.filter(x => x.id !== subtaskId);
-        renderTdSubtasks(sheet, todoId);
-      });
-    });
     // réorganisation par glisser-déposer (sous-tâches non terminées uniquement)
     const incompleteRows = [...list.querySelectorAll('.td-subtask-row:not(.done):not(.td-st-new)')];
+    list.querySelectorAll('.td-subtask-row[data-subtask-id]').forEach(r => { r.dataset.dw = '1'; });
     incompleteRows.forEach(r => { // on ne glisse que par la poignée, pour pouvoir sélectionner le texte
       const h = r.querySelector('.td-subtask-drag');
       h?.addEventListener('pointerdown', () => { r.draggable = true; });
