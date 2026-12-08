@@ -115,7 +115,8 @@ async function build() {
   try { d = await load(); }
   catch (e) { text(w, 'Dashboard indisponible', Font.semiboldSystemFont(13), C.ink); text(w, String(e.message || e), Font.systemFont(11), C.faint, 3); return w; }
   const size = (config.widgetFamily || 'large');
-  const total = size === 'extraLarge' ? 330 : size === 'large' ? 330 : 140;
+  // seuls les petits formats sont serrés ; tout le reste (grand, Affichage du jour…) a la place du grand widget
+  const total = (size === 'small' || size === 'medium') ? 140 : 330;
   // Today prend un peu plus de place que Demain
   const need = (x) => x.events.length * 41 + x.tasks.length * 22 + (x.birthdays || []).length * 15 + 20;
   let tb = Math.round(total * 0.52);
