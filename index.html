@@ -2449,43 +2449,79 @@
     overflow-y: auto; padding: 0 16px 16px; -webkit-overflow-scrolling: touch;
   }
   .vm-list { background: var(--v-card); border-radius: 16px; overflow: hidden; }
-  /* agenda : rendez-vous (barre verte pleine hauteur, fond très léger) et anniversaires (petite ligne) */
+  /* agenda (maquette K2-b) : carte vert clair, barre collée au bord gauche, heure en vert ; anniversaires en petite ligne */
   .v-ev {
+    --ev-bg: rgba(79,175,47,.17); --ev-bar: #4FAF2F; --ev-time: #2E8A1E;
     display: flex; align-items: flex-start; gap: 12px; margin: 6px 0; padding: 10px 14px 10px 16px; border-radius: 10px;
-    background: color-mix(in srgb, var(--ev, #4FAF2F) 7%, transparent);
-    color: var(--v-ink); text-decoration: none; cursor: default; position: relative; overflow: hidden;
+    background: linear-gradient(var(--ev-bg), var(--ev-bg)), var(--v-card);
+    color: var(--v-ink); cursor: pointer; position: relative; overflow: hidden;
   }
-  /* barre droite (coupée par l'arrondi de la carte, comme la maquette D1-a) */
-  .v-ev::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--ev, #4FAF2F); }
-  a.v-ev { cursor: pointer; }
-  a.v-ev:hover { background: color-mix(in srgb, var(--ev, #4FAF2F) 12%, transparent); }
+  .v-ev::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--ev-bar); }
+  .v-ev:hover { --ev-bg: rgba(79,175,47,.23); }
   .v-ev.past { opacity: .5; }
   .v-ev-time { flex: 0 0 48px; display: flex; flex-direction: column; gap: 1px; font-variant-numeric: tabular-nums; }
-  .v-ev-time b { font-size: 13px; font-weight: 700; white-space: nowrap; }
+  .v-ev-time b { font-size: 13px; font-weight: 700; white-space: nowrap; color: var(--ev-time); }
   .v-ev-time small { font-size: 12px; color: var(--v-faint); white-space: nowrap; }
   .v-ev-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
   .v-ev-ttl { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .v-ev-meta { display: flex; align-items: center; gap: 5px; min-width: 0; font-size: 12px; color: var(--v-muted); }
   .v-ev-meta svg { width: 12px; height: 12px; flex-shrink: 0; }
-  .v-ev-meta svg:first-child { color: var(--ev, #4FAF2F); }
+  .v-ev-meta svg:first-child { color: var(--ev-bar); }
   .v-ev-meta span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   .v-ev-meta i { font-style: normal; color: var(--v-faint); }
   .v-ev-bd { display: flex; align-items: center; gap: 7px; padding: 7px 14px; font-size: 12.5px; color: var(--v-muted); }
   .v-ev-bd svg { width: 13px; height: 13px; flex-shrink: 0; color: #F5A524; }
-  /* Kanban : carte comme les tâches, teintée */
-  .v-col-body .v-ev, .vm-col .v-ev {
-    margin: 0; padding: 11px 12px 11px 14px; border-radius: 12px; gap: 10px;
-    background: linear-gradient(color-mix(in srgb, var(--ev, #4FAF2F) 9%, transparent), color-mix(in srgb, var(--ev, #4FAF2F) 9%, transparent)), var(--v-card);
-  }
-  .v-col-body a.v-ev:hover, .vm-col a.v-ev:hover { background: linear-gradient(color-mix(in srgb, var(--ev, #4FAF2F) 15%, transparent), color-mix(in srgb, var(--ev, #4FAF2F) 15%, transparent)), var(--v-card); }
+  /* Kanban : carte comme les tâches */
+  .v-col-body .v-ev, .vm-col .v-ev { margin: 0; padding: 11px 12px 11px 16px; border-radius: 12px; gap: 10px; }
   .v-col-body .v-ev-time, .vm-col .v-ev-time { flex-basis: 40px; }
   .v-col-body .v-ev-ttl, .vm-col .v-ev-ttl { white-space: normal; font-size: 13.5px; line-height: 1.35; }
   .v-col-body .v-ev-bd, .vm-col .v-ev-bd { padding: 2px 4px; }
-  .vm-list .v-ev { margin: 6px 8px; padding: 11px 12px 11px 14px; border-radius: 12px; }
+  .vm-list .v-ev { margin: 6px 8px; padding: 11px 12px 11px 16px; border-radius: 12px; }
   .vm-list .v-ev-ttl { font-size: 15px; font-weight: 600; }
   .vm-list .v-ev-time b { font-size: 13.5px; }
   .vm-list .v-ev-meta { font-size: 12.5px; }
   .vm-list .v-ev-bd { padding: 10px 14px 4px; font-size: 13px; }
+  /* fenêtre d'un rendez-vous : panneau à droite (ordi), fenêtre centrée (téléphone) */
+  .ag-bd { position: fixed; inset: 0; z-index: 2600; background: rgba(20,20,20,.18); }
+  .ag-pp {
+    --p-card: #fff; --p-ink: #1f1f1f; --p-text: #4a4a4a; --p-faint: #8b8b8b; --p-line: #EFEEEA; --p-soft: #F5F5F3;
+    --p-blue: #2F6FD6; --p-blue-bg: #EEF4FF; --p-green: #2E8A1E; --p-green-bg: rgba(79,175,47,.12); --p-btn: #1f1f1f; --p-btn-ink: #fff;
+    position: fixed; top: 16px; right: 16px; bottom: 16px; width: min(460px, calc(100vw - 32px)); z-index: 2601;
+    background: var(--p-card); color: var(--p-ink); border-radius: 20px; box-shadow: -10px 0 40px rgba(0,0,0,.12);
+    display: flex; flex-direction: column; overflow: hidden; font-family: 'Inter', sans-serif;
+  }
+  .ag-pp.mob { top: 50%; bottom: auto; left: 14px; right: 14px; width: auto; max-height: 82vh; transform: translateY(-50%); box-shadow: 0 30px 80px rgba(0,0,0,.3); }
+  .ag-bd.mob { background: rgba(20,20,20,.35); }
+  .ag-top { display: flex; align-items: center; gap: 8px; padding: 14px 16px; border-bottom: 1px solid var(--p-line); }
+  .ag-pp.mob .ag-top { border-bottom: none; padding: 14px 16px 0; }
+  .ag-cal { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--p-green); background: var(--p-green-bg); padding: 5px 10px; border-radius: 8px; }
+  .ag-cal svg { width: 13px; height: 13px; }
+  .ag-x { margin-left: auto; width: 34px; height: 34px; border: none; border-radius: 10px; background: var(--p-soft); color: var(--p-faint); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .ag-x svg { width: 16px; height: 16px; }
+  .ag-body { flex: 1; overflow-y: auto; padding: 18px 20px 28px; display: flex; flex-direction: column; gap: 16px; }
+  .ag-body > * { flex-shrink: 0; }
+  .ag-body h1 { margin: 0; font-size: 22px; line-height: 1.25; font-weight: 700; }
+  .ag-pp.mob .ag-body h1 { font-size: 20px; }
+  .ag-when { display: flex; align-items: center; gap: 12px; font-size: 14.5px; }
+  .ag-when svg { width: 18px; height: 18px; color: #4FAF2F; flex-shrink: 0; }
+  .ag-when small { display: block; font-size: 12.5px; color: var(--p-faint); margin-top: 2px; }
+  .ag-place { display: flex; align-items: center; gap: 12px; background: var(--p-blue-bg); border-radius: 12px; padding: 12px; }
+  .ag-place > svg { width: 18px; height: 18px; color: var(--p-blue); flex-shrink: 0; }
+  .ag-place .tx { flex: 1; min-width: 0; font-size: 14px; line-height: 1.35; word-break: break-word; }
+  .ag-place .tx small { display: block; font-size: 12.5px; color: var(--p-faint); margin-top: 2px; }
+  .ag-maps { display: flex; align-items: center; gap: 4px; border: none; border-radius: 9px; padding: 8px 12px; background: var(--p-blue); color: #fff; font: 600 13px 'Inter', sans-serif; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
+  .ag-maps svg { width: 13px; height: 13px; }
+  .ag-join { display: flex; align-items: center; justify-content: center; gap: 8px; background: var(--p-btn); color: var(--p-btn-ink); border-radius: 12px; padding: 12px; font-size: 14.5px; font-weight: 600; text-decoration: none; }
+  .ag-join svg { width: 17px; height: 17px; }
+  .ag-lbl { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--p-faint); }
+  .ag-notes { font-size: 15px; line-height: 1.5; color: var(--p-text); white-space: pre-line; word-break: break-word; }
+  .ag-notes a { color: var(--p-green); }
+  .ag-imgs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .ag-imgs a { aspect-ratio: 1; border-radius: 10px; overflow: hidden; background: var(--p-soft); display: block; }
+  .ag-imgs img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .ag-file { display: flex; align-items: center; gap: 12px; border: 1px solid var(--p-line); border-radius: 12px; padding: 10px 12px; font-size: 14px; color: var(--p-ink); text-decoration: none; }
+  .ag-file svg { width: 18px; height: 18px; color: var(--p-faint); flex-shrink: 0; }
+  .ag-file span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .vm-row { display: flex; align-items: flex-start; gap: 12px; padding: 13px 14px; cursor: pointer; }
   .vm-row + .vm-row { border-top: 1px solid var(--v-line); }
   .vm-row .v-chk, .vm-card .v-chk, .vm-btask .v-chk { width: 20px; height: 20px; margin-top: 0; }
@@ -4319,6 +4355,7 @@
 
 
 
+
 /* === MODE SOMBRE (généré par tools/dark-apply.py, ne pas modifier à la main) === */
   html[data-theme="dark"], html[data-theme="dark"] #v2, html[data-theme="dark"] #v2m {
     color-scheme: dark;
@@ -4354,6 +4391,10 @@
   html[data-theme="dark"] .lb-allp button.p1 { color: #ff6b5e; } html[data-theme="dark"] .lb-allp button.p2 { color: #f5a524; } html[data-theme="dark"] .lb-allp button.p3 { color: #7fa6f0; }
   html[data-theme="dark"] .lb-allp button.on { background: #f2f2f3; color: #111; }
   html[data-theme="dark"] .lb-pr.p2.p2 { background: #242426; color: #f5a524; }
+  html[data-theme="dark"] .v-ev.v-ev { --ev-bg: rgba(99,218,56,.15); --ev-bar: #5BC43A; --ev-time: #6BD34A; }
+  html[data-theme="dark"] .v-ev.v-ev:hover { --ev-bg: rgba(99,218,56,.21); }
+  html[data-theme="dark"] .ag-pp.ag-pp { --p-card: #1C1C1E; --p-ink: #F2F2F3; --p-text: #D1D1D6; --p-faint: #8A8A90; --p-line: #2A2A2C; --p-soft: #2C2C2E; --p-blue: #3D7EE8; --p-blue-bg: rgba(61,126,232,.16); --p-green: #6BD34A; --p-green-bg: rgba(99,218,56,.14); --p-btn: #F2F2F3; --p-btn-ink: #111; box-shadow: 0 30px 80px rgba(0,0,0,.6); }
+  html[data-theme="dark"] .ag-bd.ag-bd { background: rgba(0,0,0,.5); }
   html[data-theme="dark"] .czph-d.czph-d { color: #c7c7cc; }
   html[data-theme="dark"] .czph-h.czph-h b { color: #f2f2f3; }
   html[data-theme="dark"] .vm-views.vm-views:has(.lb-hbtn) { background: none; }
@@ -4523,6 +4564,7 @@ html[data-theme="dark"] .v-col.drag-over { background: #242426; }
 html[data-theme="dark"] .v-icon-btn:hover { background: rgba(255,255,255,0.05); }
 html[data-theme="dark"] .v-switch .trk { background: #3a3a3c; }
 html[data-theme="dark"] .vm-ibtn:active { background: rgba(255,255,255,0.05); }
+html[data-theme="dark"] .ag-bd { background: rgba(255,255,255,0.18); }
 html[data-theme="dark"] .vm-grab { background: #2c2c2e; }
 html[data-theme="dark"] .vm-fab { background: #4cc27a; }
 html[data-theme="dark"] .vm-views { background: #1c1c1e; }
@@ -12713,7 +12755,7 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
   }
   // ---------------- agenda : rendez-vous des calendriers (iCloud…) et anniversaires, en lecture seule ----------------
   // lus par la fonction Supabase « agenda » ; affichés dans Today / Demain / Semaine de la vue générale, entre les tâches selon l'heure
-  const AG = { ev: [], bd: [], at: 0, loading: false };
+  const AG = { ev: [], bd: [], at: 0, loading: false, byId: new Map() };
   const agOn = () => V.space !== 'lib' && V.space !== 'cuisine' && !V.fav && !V.page && !V.proj && (V.view === 'list' || V.view === 'kanban');
   async function agLoad() {
     if (AG.loading) return;
@@ -12763,13 +12805,76 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
     if (!meta.length) meta.push(`${AG_IC.cal}<span>${esc(e.cal || 'Calendrier')}</span>`);
     const top = it.week ? `${weekdayOf(e.date)} ${+e.date.slice(8)}` : e.allDay ? 'Journée' : (e.start || '…');
     const sub = it.week ? (e.allDay ? 'Journée' : (e.start || '…')) : e.allDay ? '' : (e.end || '');
-    const href = e.link || (e.location ? 'https://maps.google.com/?q=' + encodeURIComponent(e.location) : '');
-    const tag = href ? `a href="${esc(href)}" target="_blank" rel="noopener"` : 'div';
-    return `<${tag} class="v-ev${past ? ' past' : ''}" style="--ev:${esc(e.color || '#4FAF2F')}" title="${esc(e.title)}">
+    AG.byId.set(e.id, e);
+    return `<div class="v-ev${past ? ' past' : ''}" data-ag-open="${esc(e.id)}" role="button" tabindex="0" title="${esc(e.title)}">
       <span class="v-ev-time"><b>${top}</b>${sub ? `<small>${sub}</small>` : ''}</span>
       <span class="v-ev-main"><span class="v-ev-ttl">${esc(e.title)}</span><span class="v-ev-meta">${meta.join('<i>·</i>')}</span></span>
-    </${href ? 'a' : 'div'}>`;
+    </div>`;
   }
+  // ---- fenêtre d'un rendez-vous ----
+  const AG_IC2 = {
+    clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+    x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    ext: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
+    doc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>',
+    link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11.5 4.43"/><path d="M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07l1.33-1.33"/></svg>',
+  };
+  // texte des notes : échappé, liens rendus cliquables
+  const agLinkify = t => esc(t).replace(/https?:\/\/[^\s<]+[^\s<.,;:!?)\]'"]/g, u => `<a href="${u}" target="_blank" rel="noopener">${u.replace(/^https?:\/\/(www\.)?/, '').slice(0, 60)}${u.length > 70 ? '…' : ''}</a>`);
+  const agLongDate = iso => { const s = new Date(iso + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }); return s.charAt(0).toUpperCase() + s.slice(1); };
+  // Google Maps : l'app sur iPhone / iPad (repli sur le site si elle n'est pas installée), le site ailleurs
+  function agMaps(q) {
+    const web = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
+    const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (!ios) { window.open(web, '_blank', 'noopener'); return; }
+    let left = false;
+    const onHide = () => { left = true; };
+    document.addEventListener('visibilitychange', onHide, { once: true });
+    location.href = 'comgooglemaps://?q=' + encodeURIComponent(q);
+    setTimeout(() => { document.removeEventListener('visibilitychange', onHide); if (!left && document.visibilityState === 'visible') location.href = web; }, 1200);
+  }
+  function agClose() { document.querySelectorAll('.ag-pp, .ag-bd').forEach(x => x.remove()); }
+  function agOpen(e) {
+    agClose();
+    const mob = isMobile();
+    const loc = (e.location || '').split('\n').map(x => x.trim()).filter(Boolean);
+    const svc = /meet\.google/.test(e.link) ? 'Google Meet' : /zoom\.us/.test(e.link) ? 'Zoom' : /teams\.microsoft/.test(e.link) ? 'Teams' : '';
+    const multi = e.endDate && e.endDate > e.date && !(e.allDay && e.endDate === isoPlusDays(daysFromToday(e.date) + 1));
+    const when = e.allDay ? (multi ? `Jusqu'au ${agLongDate(isoPlusDays(daysFromToday(e.endDate) - 1)).toLowerCase()}` : 'Toute la journée')
+      : [e.start, e.end].filter(Boolean).join(' – ') + (multi && e.endDate !== e.date ? ` (fin le ${agLongDate(e.endDate).toLowerCase()})` : '');
+    const imgs = (e.attach || []).filter(a => /^image\//.test(a.type) || /\.(jpe?g|png|gif|webp|heic)$/i.test(a.name));
+    const files = (e.attach || []).filter(a => !imgs.includes(a));
+    const otherUrl = e.url && e.url !== e.link ? e.url : '';
+    const bd = document.createElement('div'); bd.className = 'ag-bd' + (mob ? ' mob' : '');
+    const pp = document.createElement('div'); pp.className = 'ag-pp' + (mob ? ' mob' : ''); pp.setAttribute('role', 'dialog'); pp.setAttribute('aria-label', e.title);
+    pp.innerHTML = `<div class="ag-top"><span class="ag-cal">${AG_IC.cal}${esc(e.cal || 'Calendrier')}</span><button type="button" class="ag-x" data-ag-close aria-label="Fermer">${AG_IC2.x}</button></div>
+      <div class="ag-body">
+        <h1>${esc(e.title)}</h1>
+        <div class="ag-when">${AG_IC2.clock}<div>${agLongDate(e.date)}${when ? `<small>${esc(when)}</small>` : ''}</div></div>
+        ${loc.length ? `<div class="ag-place">${AG_IC.pin}<span class="tx">${esc(loc[0])}${loc.length > 1 ? `<small>${esc(loc.slice(1).join(', '))}</small>` : ''}</span><button type="button" class="ag-maps" data-ag-maps>Plans${AG_IC2.ext}</button></div>` : ''}
+        ${e.link ? `<a class="ag-join" href="${esc(e.link)}" target="_blank" rel="noopener">${AG_IC.video}${svc ? 'Rejoindre ' + svc : 'Ouvrir le lien'}</a>` : ''}
+        ${otherUrl ? `<a class="ag-file" href="${esc(otherUrl)}" target="_blank" rel="noopener">${AG_IC2.link}<span>${esc(otherUrl.replace(/^https?:\/\/(www\.)?/, ''))}</span></a>` : ''}
+        ${e.desc ? `<div class="ag-lbl">Notes</div><div class="ag-notes">${agLinkify(e.desc.trim())}</div>` : ''}
+        ${imgs.length || files.length ? `<div class="ag-lbl">Pièces jointes</div>` : ''}
+        ${imgs.length ? `<div class="ag-imgs">${imgs.map(a => `<a href="${esc(a.url)}" target="_blank" rel="noopener" title="${esc(a.name)}"><img src="${esc(a.url)}" alt="${esc(a.name)}" loading="lazy"></a>`).join('')}</div>` : ''}
+        ${files.map(a => `<a class="ag-file" href="${esc(a.url)}" target="_blank" rel="noopener">${AG_IC2.doc}<span>${esc(a.name || 'Pièce jointe')}</span></a>`).join('')}
+      </div>`;
+    bd.addEventListener('click', agClose);
+    pp.querySelector('[data-ag-close]').addEventListener('click', agClose);
+    pp.querySelector('[data-ag-maps]')?.addEventListener('click', () => agMaps(loc.join(', ')));
+    document.body.append(bd, pp);
+  }
+  document.addEventListener('click', (ev) => {
+    const r = ev.target.closest('[data-ag-open]');
+    if (!r) return;
+    ev.preventDefault(); ev.stopPropagation();
+    const e = AG.byId.get(r.dataset.agOpen);
+    if (e) agOpen(e);
+  }, true);
+  document.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape' && document.querySelector('.ag-pp')) { agClose(); ev.stopPropagation(); }
+    else if (ev.key === 'Enter' && ev.target.closest?.('[data-ag-open]')) ev.target.click();
+  }, true);
   // glisse les rendez-vous entre les tâches : avant la première tâche (non faite) qui vient plus tard ; tâches sans heure après les rendez-vous du jour
   function agMerge(rows, items, rowFn) {
     if (!items.length) return rows.map(rowFn).join('');

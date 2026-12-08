@@ -41,6 +41,10 @@ tokens = '''html[data-theme="dark"], html[data-theme="dark"] #v2, html[data-them
   html[data-theme="dark"] .lb-allp button.p1 { color: #ff6b5e; } html[data-theme="dark"] .lb-allp button.p2 { color: #f5a524; } html[data-theme="dark"] .lb-allp button.p3 { color: #7fa6f0; }
   html[data-theme="dark"] .lb-allp button.on { background: #f2f2f3; color: #111; }
   html[data-theme="dark"] .lb-pr.p2.p2 { background: #242426; color: #f5a524; }
+  html[data-theme="dark"] .v-ev.v-ev { --ev-bg: rgba(99,218,56,.15); --ev-bar: #5BC43A; --ev-time: #6BD34A; }
+  html[data-theme="dark"] .v-ev.v-ev:hover { --ev-bg: rgba(99,218,56,.21); }
+  html[data-theme="dark"] .ag-pp.ag-pp { --p-card: #1C1C1E; --p-ink: #F2F2F3; --p-text: #D1D1D6; --p-faint: #8A8A90; --p-line: #2A2A2C; --p-soft: #2C2C2E; --p-blue: #3D7EE8; --p-blue-bg: rgba(61,126,232,.16); --p-green: #6BD34A; --p-green-bg: rgba(99,218,56,.14); --p-btn: #F2F2F3; --p-btn-ink: #111; box-shadow: 0 30px 80px rgba(0,0,0,.6); }
+  html[data-theme="dark"] .ag-bd.ag-bd { background: rgba(0,0,0,.5); }
   html[data-theme="dark"] .czph-d.czph-d { color: #c7c7cc; }
   html[data-theme="dark"] .czph-h.czph-h b { color: #f2f2f3; }
   html[data-theme="dark"] .vm-views.vm-views:has(.lb-hbtn) { background: none; }
