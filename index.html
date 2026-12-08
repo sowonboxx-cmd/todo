@@ -2449,6 +2449,32 @@
     overflow-y: auto; padding: 0 16px 16px; -webkit-overflow-scrolling: touch;
   }
   .vm-list { background: var(--v-card); border-radius: 16px; overflow: hidden; }
+  /* agenda : rendez-vous (barre verte pleine hauteur, fond très léger) et anniversaires (petite ligne) */
+  .v-ev {
+    display: flex; align-items: flex-start; gap: 12px; margin: 6px 0; padding: 10px 14px 10px 16px; border-radius: 10px;
+    background: color-mix(in srgb, var(--ev, #4FAF2F) 7%, transparent); box-shadow: inset 4px 0 0 var(--ev, #4FAF2F);
+    color: var(--v-ink); text-decoration: none; cursor: default;
+  }
+  a.v-ev { cursor: pointer; }
+  a.v-ev:hover { background: color-mix(in srgb, var(--ev, #4FAF2F) 12%, transparent); }
+  .v-ev.past { opacity: .5; }
+  .v-ev-time { flex: 0 0 48px; display: flex; flex-direction: column; gap: 1px; font-variant-numeric: tabular-nums; }
+  .v-ev-time b { font-size: 13px; font-weight: 700; white-space: nowrap; }
+  .v-ev-time small { font-size: 12px; color: var(--v-faint); white-space: nowrap; }
+  .v-ev-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .v-ev-ttl { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .v-ev-meta { display: flex; align-items: center; gap: 5px; min-width: 0; font-size: 12px; color: var(--v-muted); }
+  .v-ev-meta svg { width: 12px; height: 12px; flex-shrink: 0; }
+  .v-ev-meta svg:first-child { color: var(--ev, #4FAF2F); }
+  .v-ev-meta span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .v-ev-meta i { font-style: normal; color: var(--v-faint); }
+  .v-ev-bd { display: flex; align-items: center; gap: 7px; padding: 7px 14px; font-size: 12.5px; color: var(--v-muted); }
+  .v-ev-bd svg { width: 13px; height: 13px; flex-shrink: 0; color: #F5A524; }
+  .vm-list .v-ev { margin: 6px 8px; padding: 11px 12px 11px 14px; border-radius: 12px; }
+  .vm-list .v-ev-ttl { font-size: 15px; font-weight: 600; }
+  .vm-list .v-ev-time b { font-size: 13.5px; }
+  .vm-list .v-ev-meta { font-size: 12.5px; }
+  .vm-list .v-ev-bd { padding: 10px 14px 4px; font-size: 13px; }
   .vm-row { display: flex; align-items: flex-start; gap: 12px; padding: 13px 14px; cursor: pointer; }
   .vm-row + .vm-row { border-top: 1px solid var(--v-line); }
   .vm-row .v-chk, .vm-card .v-chk, .vm-btask .v-chk { width: 20px; height: 20px; margin-top: 0; }
@@ -4233,6 +4259,7 @@
   .v-btop { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
   .v-btop .v-ttl { flex: 1; }
   .v-btop .v-when { font-size: 12.5px; }
+
 
 
 
@@ -12671,6 +12698,72 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
       return cut ? h.replace('class="v-row', 'class="v-row v-cut') : h;
     }).join('');
   }
+  // ---------------- agenda : rendez-vous des calendriers (iCloud…) et anniversaires, en lecture seule ----------------
+  // lus par la fonction Supabase « agenda » ; affichés dans Today / Demain / Semaine de la vue générale, entre les tâches selon l'heure
+  const AG = { ev: [], bd: [], at: 0, loading: false };
+  const agOn = () => V.space !== 'lib' && V.space !== 'cuisine' && !V.fav && !V.page && !V.proj && V.view === 'list';
+  async function agLoad() {
+    if (AG.loading) return;
+    AG.loading = true;
+    let ok = false;
+    try {
+      const { data, error } = await sb.functions.invoke('agenda', { body: { days: 14 } });
+      if (error) throw error;
+      AG.ev = data?.events || []; AG.bd = data?.birthdays || []; ok = true;
+      if (data?.errors?.length) console.warn('Agenda :', data.errors);
+    } catch (e) { console.warn('Agenda indisponible :', e); }
+    AG.at = ok ? Date.now() : Date.now() - 14 * 60e3; // en cas d'échec, nouvel essai dans une minute
+    AG.loading = false;
+    if (ok && agOn()) v2Render();
+  }
+  function agTick() { if (cachedProjects.length && agOn() && Date.now() - AG.at > 15 * 60e3) agLoad(); }
+  setInterval(() => { if (document.visibilityState === 'visible') agTick(); }, 60e3);
+  const AG_IC = {
+    video: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg>',
+    pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
+    cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
+    gift: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="9" width="16" height="11" rx="2"/><path d="M3 9h18M12 9v11M12 9c-2-4-6-4-6-1s6 1 6 1zM12 9c2-4 6-4 6-1s-6 1-6 1z"/></svg>',
+  };
+  function agItems(tab) {
+    if (!agOn() || !(tab === 't' || tab === 'd' || tab === 'w')) return [];
+    const from = tab === 'd' ? isoPlusDays(1) : todayISO(), to = tab === 'w' ? isoPlusDays(6) : from;
+    const inR = d => d >= from && d <= to;
+    return [
+      ...AG.bd.filter(b => inR(b.date)).map(b => ({ kind: 'bd', key: b.date + ' 00:00', b, week: tab === 'w' })),
+      ...AG.ev.filter(e => inR(e.date)).map(e => ({ kind: 'ev', key: e.date + ' ' + (e.start || '00:01'), e, week: tab === 'w' })),
+    ].sort((a, b) => a.key.localeCompare(b.key));
+  }
+  function agHtml(it) {
+    if (it.kind === 'bd') {
+      const b = it.b;
+      return `<div class="v-ev-bd">${AG_IC.gift}<span>Anniversaire de ${esc(b.name)}${b.age ? ` · ${b.age} ans` : ''}${it.week ? ` · ${weekdayOf(b.date)} ${+b.date.slice(8)}` : ''}</span></div>`;
+    }
+    const e = it.e;
+    const now = new Date(), nowHM = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+    const past = e.date < todayISO() || (e.date === todayISO() && !e.allDay && (e.end || e.start) && (e.end || e.start) <= nowHM);
+    const svc = /meet\.google/.test(e.link) ? 'Google Meet' : /zoom\.us/.test(e.link) ? 'Zoom' : /teams\.microsoft/.test(e.link) ? 'Teams' : '';
+    const meta = [];
+    if (e.location) meta.push(`${AG_IC.pin}<span>${esc(e.location.split('\n')[0])}</span>`);
+    if (svc) meta.push(`${AG_IC.video}<span>${svc}</span>`);
+    if (!meta.length) meta.push(`${AG_IC.cal}<span>${esc(e.cal || 'Calendrier')}</span>`);
+    const top = it.week ? `${weekdayOf(e.date)} ${+e.date.slice(8)}` : e.allDay ? 'Journée' : (e.start || '…');
+    const sub = it.week ? (e.allDay ? 'Journée' : (e.start || '…')) : e.allDay ? '' : (e.end || '');
+    const href = e.link || (e.location ? 'https://maps.google.com/?q=' + encodeURIComponent(e.location) : '');
+    const tag = href ? `a href="${esc(href)}" target="_blank" rel="noopener"` : 'div';
+    return `<${tag} class="v-ev${past ? ' past' : ''}" style="--ev:${esc(e.color || '#4FAF2F')}" title="${esc(e.title)}">
+      <span class="v-ev-time"><b>${top}</b>${sub ? `<small>${sub}</small>` : ''}</span>
+      <span class="v-ev-main"><span class="v-ev-ttl">${esc(e.title)}</span><span class="v-ev-meta">${meta.join('<i>·</i>')}</span></span>
+    </${href ? 'a' : 'div'}>`;
+  }
+  // glisse les rendez-vous entre les tâches : avant la première tâche (non faite) qui vient plus tard ; tâches sans heure après les rendez-vous du jour
+  function agMerge(rows, items, rowFn) {
+    if (!items.length) return rows.map(rowFn).join('');
+    const tKey = t => t.is_done || !t.due_date ? '~' : t.due_date + ' ' + (t.due_time ? t.due_time.slice(0, 5) : '99:99');
+    let i = 0, out = '';
+    rows.forEach(t => { const k = tKey(t); while (i < items.length && items[i].key < k) out += agHtml(items[i++]); out += rowFn(t); });
+    while (i < items.length) out += agHtml(items[i++]);
+    return out;
+  }
   function renderDesktopList(panel) {
     const all = cachedTodos.filter(passFilters);
     const count = k => all.filter(t => inTab(t, k) && !t.is_done).length;
@@ -12686,7 +12779,7 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
     const body = groups
       ? (groups.map(g => `<div class="v-ghead">${g.chip}${g.cat ? tcEditBtn(g.cat) : ''}<small>${g.tasks.length} tâche${g.tasks.length > 1 ? 's' : ''}</small><span class="v-gsp"></span>${effGroup() === 'cat' ? `<button type="button" class="v-gadd" data-v-gadd="${g.key}" aria-label="Ajouter une tâche${g.cat ? ' dans ' + esc(g.cat.name) : ''}">${I.plus}Ajouter</button>` : ''}</div>
           <div class="v-gtable">${headFor(g.tasks.map(t => t.id))}${g.tasks.map(rowHtml).join('')}</div>`).join('') || '<div class="v-empty">Rien ici.</div>')
-      : `${headFor(rows.map(t => t.id))}${rowsWithSep(rows) || '<div class="v-empty">Rien ici.</div>'}`;
+      : `${headFor(rows.map(t => t.id))}${agMerge(rows, agItems(V.dTab), rowHtml) || '<div class="v-empty">Rien ici.</div>'}`;
     panel.innerHTML = `
       <div class="v-tools">
         ${newBtnHtml()}
@@ -13005,7 +13098,8 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
         const rows = livresCtx() ? sortTasks(all.filter(t => inTab(t, k) && doneOk(t, k)), k, 'due', false) : sortTasks(all.filter(t => inTab(t, k) && doneOk(t, k)), k);
         const isLate = t => !t.is_done && bucket(t) === 'o';
         const sep = false;
-        return `<div class="vm-page" data-v-scroll="ml-${k}">${rows.length ? `<div class="vm-list">${rows.map((t, i) => { const n = rows[i + 1]; const h = mRowHtml(t, k); return sep && n && !t.is_done && !n.is_done && isLate(t) !== isLate(n) ? h.replace('class="vm-row', 'class="vm-row v-cut') : h; }).join('')}</div>` : '<div class="vm-empty">Rien ici.</div>'}</div>`;
+        const ag = agItems(k);
+        return `<div class="vm-page" data-v-scroll="ml-${k}">${rows.length || ag.length ? `<div class="vm-list">${agMerge(rows, ag, t => mRowHtml(t, k))}</div>` : '<div class="vm-empty">Rien ici.</div>'}</div>`;
       }).join('');
     }
     const kSwitch = V.view === 'kanban' && ctxProj() && !V.page ? `<div class="vm-kswitch">${groupBtnHtml(true)}</div>` : '';
@@ -13166,6 +13260,7 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
       if (k && k !== v2Render.lvKey) { V.view = 'list'; V.dTab = 'all'; V.mTab = 'all'; }
       v2Render.lvKey = k; }
     if (!TC.loaded && !TC.loading) tcLoad();
+    agTick();
     const mobile = isMobile();
     const scope = mobile ? mroot : root;
     const saved = saveScroll(scope);
