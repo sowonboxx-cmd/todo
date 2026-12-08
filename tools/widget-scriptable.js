@@ -71,7 +71,7 @@ function eventRow(w, e) {
     text(m, meta, Font.systemFont(10.5), C.muted);
   }
   col.addSpacer();
-  row.addSpacer(8);
+  row.addSpacer(); // la carte va jusqu'au bord droit
 }
 function taskRow(w, t, first) {
   if (!first) { const l = w.addStack(); l.backgroundColor = C.line; l.size = new Size(0, 0.5); l.addSpacer(); }
