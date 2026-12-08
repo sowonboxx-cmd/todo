@@ -22,12 +22,17 @@ function parseICS(text) {
   const lines = text.replace(/\r\n[ \t]/g, '').replace(/\n[ \t]/g, '').split(/\r?\n/);
   const events = []; let cur = null; let depth = 0;
   for (const line of lines) {
-    if (line === 'BEGIN:VEVENT') { cur = { exdates: [] }; depth = 0; continue; }
+    if (line === 'BEGIN:VEVENT') { cur = { exdates: [], attach: [] }; depth = 0; continue; }
     if (!cur) continue;
     if (line.startsWith('BEGIN:')) { depth++; continue; }
     if (line.startsWith('END:') && line !== 'END:VEVENT') { depth--; continue; }
     if (line === 'END:VEVENT') { events.push(cur); cur = null; continue; }
     if (depth > 0) continue; // VALARM…
+    if (line.startsWith('ATTACH')) { // pièce jointe : les paramètres (nom de fichier entre guillemets) peuvent contenir « : »
+      const u = /:(https?:\/\/[^"]+)$/.exec(line);
+      if (u) cur.attach.push({ url: u[1], type: (/FMTTYPE=([^;:]+)/.exec(line) || [])[1] || '', name: (/FILENAME=(?:"([^"]+)"|([^;:]+))/.exec(line) || []).slice(1).find(Boolean) || '' });
+      continue;
+    }
     const i = line.indexOf(':'); if (i < 0) continue;
     const head = line.slice(0, i), val = line.slice(i + 1);
     const [name, ...ps] = head.split(';'); const params = ps.join(';');
@@ -97,7 +102,7 @@ export function expand(text, from, to, cal) {
     // un rendez-vous sur plusieurs jours apparaît chaque jour
     for (let d = date; d <= lastDay; d = addDays(d, 1)) {
       if (d < from || d > to) continue;
-      out.push({ id: (e.uid || '') + '|' + d, cal, date: d, allDay, start: allDay ? null : (d === date ? e.start.time : null), end: allDay ? null : (d === lastDay && e.end ? e.end.time : null), title: e.title || '(Sans titre)', location: e.location && !/^https?:\/\//.test(e.location) ? e.location : '', link: link || '' });
+      out.push({ id: (e.uid || '') + '|' + d, cal, date: d, allDay, start: allDay ? null : (d === date ? e.start.time : null), end: allDay ? null : (d === lastDay && e.end ? e.end.time : null), title: e.title || '(Sans titre)', desc: e.desc || '', url: e.url || '', attach: e.attach || [], endDate: e.end ? e.end.date : null, location: e.location && !/^https?:\/\//.test(e.location) ? e.location : '', link: link || '' });
     }
   };
   for (const e of evs) {

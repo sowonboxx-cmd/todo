@@ -2452,9 +2452,11 @@
   /* agenda : rendez-vous (barre verte pleine hauteur, fond très léger) et anniversaires (petite ligne) */
   .v-ev {
     display: flex; align-items: flex-start; gap: 12px; margin: 6px 0; padding: 10px 14px 10px 16px; border-radius: 10px;
-    background: color-mix(in srgb, var(--ev, #4FAF2F) 7%, transparent); box-shadow: inset 4px 0 0 var(--ev, #4FAF2F);
-    color: var(--v-ink); text-decoration: none; cursor: default;
+    background: color-mix(in srgb, var(--ev, #4FAF2F) 7%, transparent);
+    color: var(--v-ink); text-decoration: none; cursor: default; position: relative; overflow: hidden;
   }
+  /* barre droite (coupée par l'arrondi de la carte, comme la maquette D1-a) */
+  .v-ev::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--ev, #4FAF2F); }
   a.v-ev { cursor: pointer; }
   a.v-ev:hover { background: color-mix(in srgb, var(--ev, #4FAF2F) 12%, transparent); }
   .v-ev.past { opacity: .5; }
@@ -4268,6 +4270,7 @@
   .v-btop { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
   .v-btop .v-ttl { flex: 1; }
   .v-btop .v-when { font-size: 12.5px; }
+
 
 
 
