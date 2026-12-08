@@ -2470,6 +2470,15 @@
   .v-ev-meta i { font-style: normal; color: var(--v-faint); }
   .v-ev-bd { display: flex; align-items: center; gap: 7px; padding: 7px 14px; font-size: 12.5px; color: var(--v-muted); }
   .v-ev-bd svg { width: 13px; height: 13px; flex-shrink: 0; color: #F5A524; }
+  /* Kanban : carte comme les tâches, teintée */
+  .v-col-body .v-ev, .vm-col .v-ev {
+    margin: 0; padding: 11px 12px 11px 14px; border-radius: 12px; gap: 10px;
+    background: linear-gradient(color-mix(in srgb, var(--ev, #4FAF2F) 9%, transparent), color-mix(in srgb, var(--ev, #4FAF2F) 9%, transparent)), var(--v-card);
+  }
+  .v-col-body a.v-ev:hover, .vm-col a.v-ev:hover { background: linear-gradient(color-mix(in srgb, var(--ev, #4FAF2F) 15%, transparent), color-mix(in srgb, var(--ev, #4FAF2F) 15%, transparent)), var(--v-card); }
+  .v-col-body .v-ev-time, .vm-col .v-ev-time { flex-basis: 40px; }
+  .v-col-body .v-ev-ttl, .vm-col .v-ev-ttl { white-space: normal; font-size: 13.5px; line-height: 1.35; }
+  .v-col-body .v-ev-bd, .vm-col .v-ev-bd { padding: 2px 4px; }
   .vm-list .v-ev { margin: 6px 8px; padding: 11px 12px 11px 14px; border-radius: 12px; }
   .vm-list .v-ev-ttl { font-size: 15px; font-weight: 600; }
   .vm-list .v-ev-time b { font-size: 13.5px; }
@@ -4259,6 +4268,7 @@
   .v-btop { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
   .v-btop .v-ttl { flex: 1; }
   .v-btop .v-when { font-size: 12.5px; }
+
 
 
 
@@ -12701,7 +12711,7 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
   // ---------------- agenda : rendez-vous des calendriers (iCloud…) et anniversaires, en lecture seule ----------------
   // lus par la fonction Supabase « agenda » ; affichés dans Today / Demain / Semaine de la vue générale, entre les tâches selon l'heure
   const AG = { ev: [], bd: [], at: 0, loading: false };
-  const agOn = () => V.space !== 'lib' && V.space !== 'cuisine' && !V.fav && !V.page && !V.proj && V.view === 'list';
+  const agOn = () => V.space !== 'lib' && V.space !== 'cuisine' && !V.fav && !V.page && !V.proj && (V.view === 'list' || V.view === 'kanban');
   async function agLoad() {
     if (AG.loading) return;
     AG.loading = true;
@@ -12724,9 +12734,11 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
     cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
     gift: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="9" width="16" height="11" rx="2"/><path d="M3 9h18M12 9v11M12 9c-2-4-6-4-6-1s6 1 6 1zM12 9c2-4 6-4 6-1s-6 1-6 1z"/></svg>',
   };
-  function agItems(tab) {
+  // rendez-vous d'une colonne de Kanban (un seul jour)
+  const agDay = iso => iso ? agItems('t', iso) : [];
+  function agItems(tab, day) {
     if (!agOn() || !(tab === 't' || tab === 'd' || tab === 'w')) return [];
-    const from = tab === 'd' ? isoPlusDays(1) : todayISO(), to = tab === 'w' ? isoPlusDays(6) : from;
+    const from = day || (tab === 'd' ? isoPlusDays(1) : todayISO()), to = tab === 'w' ? isoPlusDays(6) : from;
     const inR = d => d >= from && d <= to;
     return [
       ...AG.bd.filter(b => inR(b.date)).map(b => ({ kind: 'bd', key: b.date + ' 00:00', b, week: tab === 'w' })),
@@ -12913,7 +12925,7 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
         return `<div class="v-col" data-v-dropcol="${col.key}">
           <div class="v-col-head${col.late ? ' late' : ''}"><h2>${col.title}</h2>${col.wd ? `<span class="v-col-wd">${col.wd}</span>` : ''}<span class="v-col-n">${tasks.length}</span>
             ${col.key !== 'o' ? `<button type="button" class="v-icon-btn" data-v-new-date="${addDate ?? ''}" aria-label="Ajouter une tâche : ${col.title}">${I.plus}</button>` : ''}</div>
-          <div class="v-col-body" data-v-scroll="col-${col.key}">${tasks.map(t => cardHtml(t, col)).join('') || '<div class="v-empty" style="padding:28px 0">Aucune tâche</div>'}</div>
+          <div class="v-col-body" data-v-scroll="col-${col.key}">${agMerge(tasks, agDay(col.date), t => cardHtml(t, col)) || '<div class="v-empty" style="padding:28px 0">Aucune tâche</div>'}</div>
         </div>`;
       }).join('')}</div>`;
   }
@@ -13080,7 +13092,7 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
       pages = cols.map(({ col, tasks }) => `<div class="vm-page vm-kpage" data-v-scroll="mk-${col.key}"><div class="vm-col">
           <div class="vm-col-head${col.late ? ' late' : ''}"><h2>${col.title}</h2>${col.wd ? `<span class="v-col-wd">${col.wd}</span>` : ''}<span class="v-col-n">${tasks.length}</span>
             ${col.key !== 'o' ? `<button type="button" class="v-icon-btn" data-v-new-date="${col.date || (col.key === 'l' ? col.drop : '')}" aria-label="Ajouter une tâche : ${col.title}">${I.plus}</button>` : ''}</div>
-          ${tasks.map(t => mCardHtml(t, col)).join('') || '<div class="vm-empty" style="padding:32px 0">Aucune tâche</div>'}
+          ${agMerge(tasks, agDay(col.date), t => mCardHtml(t, col)) || '<div class="vm-empty" style="padding:32px 0">Aucune tâche</div>'}
         </div></div>`).join('');
     } else {
       const isCats = V.view === 'cats';
