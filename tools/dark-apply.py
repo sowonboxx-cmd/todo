@@ -46,6 +46,8 @@ tokens = '''html[data-theme="dark"], html[data-theme="dark"] #v2, html[data-them
   html[data-theme="dark"] .ag-pp.ag-pp { --p-card: #1C1C1E; --p-ink: #F2F2F3; --p-text: #D1D1D6; --p-faint: #8A8A90; --p-line: #2A2A2C; --p-soft: #2C2C2E; --p-blue: #3D7EE8; --p-blue-bg: rgba(61,126,232,.16); --p-green: #6BD34A; --p-green-bg: rgba(99,218,56,.14); --p-btn: #F2F2F3; --p-btn-ink: #111; box-shadow: 0 30px 80px rgba(0,0,0,.6); }
   html[data-theme="dark"] .ag-bd.ag-bd { background: rgba(0,0,0,.5); }
   html[data-theme="dark"] .tcal.tcal, html[data-theme="dark"] .tcal-mob.tcal-mob { --cal-ev-bg: rgba(99,218,56,.15); --cal-ev-bar: #5BC43A; --cal-ev-t: #6BD34A; --cal-today-bg: #232325; --cal-out: #161618; }
+  html[data-theme="dark"] .v-col-body.v-col-body { scrollbar-color: rgba(255,255,255,.2) transparent; }
+  html[data-theme="dark"] .v-col-body.v-col-body::-webkit-scrollbar-thumb { background: rgba(255,255,255,.2); }
   html[data-theme="dark"] .tcal-dots i.g.g { background: var(--cal-ev-bar); }
   html[data-theme="dark"] .tcal-dots i.r.r { background: var(--v-red); }
   html[data-theme="dark"] .tcal-ev.tcal-ev:hover, html[data-theme="dark"] .tcal-sp.tcal-sp:hover { background: rgba(99,218,56,.22); }
