@@ -1966,6 +1966,7 @@
     font-size: 12.5px; font-weight: 600; transition: background .15s ease;
   }
   .v-quick button:hover { background: #EAE9E5; }
+  .v-quick .v-quick-wide { grid-column: span 2; flex-direction: row; align-items: center; }
   .v-quick button.on { background: var(--v-chip); }
   .v-quick svg { width: 17px; height: 17px; }
   .v-side-label {
@@ -4408,6 +4409,7 @@
   .v-btop { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
   .v-btop .v-ttl { flex: 1; }
   .v-btop .v-when { font-size: 12.5px; }
+
 
 
 
@@ -12034,7 +12036,7 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
   const LOC0 = FRESH ? {} : (LS.get('loc', null) || {});
   if (FRESH) V.view = 'kanban';
   if (['cuisine', 'lib'].includes(LOC0.space)) V.space = LOC0.space;
-  else if (LOC0.fav) V.fav = true;
+  // Favoris retirés du menu : on ne rouvre plus la vue Favoris
   else { V.proj = LOC0.proj || null; V.page = LOC0.page || null; }
 
   // ---------------- icônes ----------------
@@ -12620,7 +12622,7 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
     }).join('');
     return `<span class="v-select-wrap ${extraClass}"><select data-v-catsel aria-label="Catégorie">
       <option value=""${cur === '' ? ' selected' : ''}>Toutes catégories</option>
-      <option value="fav"${cur === 'fav' ? ' selected' : ''}>Favoris</option>${opts}</select>${I.down}</span>`;
+${opts}</select>${I.down}</span>`;
   }
   const advCount = () => (V.prio !== 'all' ? 1 : 0) + (V.subs !== 'all' ? 1 : 0) + (V.done ? 1 : 0);
   const seg = (key, options) => `<div class="v-seg">${options.map(([val, label]) => `<button type="button" class="${String(V[key]) === String(val) ? 'on' : ''}" data-v-set="${key}:${val}">${label}</button>`).join('')}</div>`;
@@ -12641,6 +12643,8 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
   // ---------------- sidebar (desktop + tiroir mobile) ----------------
   // icône par page, choisie d'après son nom (comme dans la maquette validée)
   const PAGE_ICONS = [
+    [/roller|skate|patin/, '<path d="M5 3h5.5v7.5l5.3 1.8A3.2 3.2 0 0 1 18 15.3V17H5z"/><path d="M10.5 6.5H8"/><circle cx="7.5" cy="20" r="1.7"/><circle cx="15.5" cy="20" r="1.7"/>'],
+    [/invest|argent|money|bourse|[eé]pargne|crypto|patrimoine/, '<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.8"/><path d="M6 9.5v.01M18 14.5v.01"/>'],
     [/漫画\s*fr|manga\s*fr/, '<path d="M6 3h12v18l-6-4-6 4z"/>'],
     [/漫画|manga|livre|book|lecture|bd\b|comics/, '<path d="M3 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H3z"/><path d="M21 5h-6a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h7z"/>'],
     [/back.?office|backoffice|\bbo\b|admin panel/, '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/>'],
@@ -12724,8 +12728,7 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
       <div class="v-quick">
         <button type="button" data-v-quick="today">${I.clock}<span>Aujourd'hui</span></button>
         <button type="button" data-v-quick="late">${I.alert}<span>En retard</span></button>
-        <button type="button" class="${V.fav ? 'on' : ''}" data-v-quick="fav">${I.starQ}<span>Favoris</span></button>
-        <button type="button" data-v-quick="new">${I.plus}<span>Nouvelle tâche</span></button>
+        <button type="button" class="v-quick-wide" data-v-quick="new">${I.plus}<span>Nouvelle tâche</span></button>
       </div>
       <div class="v-cats v-spaces">
         <div class="v-side-label">Espaces</div>
@@ -12741,14 +12744,6 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
       <div class="v-cats">
         <div class="v-side-label">Projets<button type="button" data-v-addcat aria-label="Nouveau projet" title="Nouveau projet">${I.plus}</button></div>
         ${cats}
-        <section class="v-cat v-favs${V.favOpen ? ' open' : ''}${V.fav ? ' active-cat' : ''}" style="--c-bg:#FBF5E3;--c-fg:#8F6200">
-          <div class="v-cat-head">
-            <button type="button" class="v-cat-name" data-v-quick="fav">Favoris</button>
-            <span class="v-cat-count">${items.length || ''}</span>
-            <button type="button" class="v-cat-btn v-cat-toggle" data-v-togglefav aria-label="${V.favOpen ? 'Replier' : 'Déplier'} les favoris" aria-expanded="${V.favOpen}">${I.chev}</button>
-          </div>
-          <div class="v-cat-pages">${favRows}</div>
-        </section>
       </div>`;
   }
 
