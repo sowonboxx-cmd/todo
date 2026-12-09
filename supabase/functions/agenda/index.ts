@@ -32,9 +32,14 @@ Deno.serve(async (req) => {
   const { data: user } = await sb.auth.getUser();
   if (!user?.user) return json({ error: 'non connecté' }, 401);
 
-  let days = 62;
-  try { const b = await req.json(); if (b && b.days) days = Math.min(120, Math.max(7, +b.days)); } catch (_) { /* pas de corps */ }
-  const from = addDays(parisToday(), -1), to = addDays(parisToday(), days);
+  let days = 62, b: any = null;
+  try { b = await req.json(); if (b && b.days) days = Math.min(120, Math.max(7, +b.days)); } catch (_) { /* pas de corps */ }
+  let from = addDays(parisToday(), -1), to = addDays(parisToday(), days);
+  // période libre (vue Calendrier) : { from, to } en AAAA-MM-JJ, 400 jours au plus
+  const isoRe = /^\d{4}-\d{2}-\d{2}$/;
+  if (b && isoRe.test(b.from || '') && isoRe.test(b.to || '') && b.from <= b.to) {
+    from = b.from; to = b.to < addDays(from, 400) ? b.to : addDays(from, 400);
+  }
 
   const [{ data: sources }, { data: bdays }] = await Promise.all([
     sb.from('agenda_sources').select('id,name,url,color').eq('enabled', true),
