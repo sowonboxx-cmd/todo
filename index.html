@@ -4460,6 +4460,7 @@
 
 
 
+
 /* === MODE SOMBRE (généré par tools/dark-apply.py, ne pas modifier à la main) === */
   html[data-theme="dark"], html[data-theme="dark"] #v2, html[data-theme="dark"] #v2m {
     color-scheme: dark;
@@ -13094,7 +13095,7 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
   function calBarHtml(r) {
     const modes = [['w', 'Semaine'], ['2', '2 semaines'], ['m', 'Mois']];
     return `<div class="tcal-bar"><h2>${calTitle(r)}</h2>
-      <div class="cal-nav"><button type="button" class="tcal-nb" data-cal-nav="-1" aria-label="Précédent">${I.chevL || '‹'}</button><button type="button" class="tcal-today" data-cal-nav="0">Aujourd'hui</button><button type="button" class="tcal-nb" data-cal-nav="1" aria-label="Suivant">${I.chevR || '›'}</button></div>
+      <div class="tcal-nav"><button type="button" class="tcal-nb" data-cal-nav="-1" aria-label="Précédent">${I.chevL || '‹'}</button><button type="button" class="tcal-today" data-cal-nav="0">Aujourd'hui</button><button type="button" class="tcal-nb" data-cal-nav="1" aria-label="Suivant">${I.chevR || '›'}</button></div>
       <div class="v-seg tcal-modes" role="tablist">${modes.map(([k, l]) => `<button type="button" role="tab" class="${CAL.mode === k ? 'on' : ''}" aria-selected="${CAL.mode === k}" data-cal-mode="${k}">${l}</button>`).join('')}</div></div>`;
   }
   function renderDesktopCal(panel) {
