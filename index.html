@@ -2472,7 +2472,8 @@
   .v-ev-bd { display: flex; align-items: center; gap: 7px; padding: 7px 14px; font-size: 12.5px; color: var(--v-muted); }
   .v-ev-bd svg { width: 13px; height: 13px; flex-shrink: 0; color: #F5A524; }
   /* Kanban : carte comme les tâches */
-  .v-col-body .v-ev, .vm-col .v-ev { margin: 0; padding: 11px 12px 11px 16px; border-radius: 12px; gap: 10px; }
+  .v-col-body .v-ev, .vm-col .v-ev { margin: 0; padding: 11px 12px 11px 16px; border-radius: 12px; gap: 10px; flex-shrink: 0; }
+  .v-col-body .v-ev-bd, .vm-col .v-ev-bd, .vm-list .v-ev, .vm-list .v-ev-bd { flex-shrink: 0; }
   .v-col-body .v-ev-time, .vm-col .v-ev-time { flex-basis: 40px; }
   .v-col-body .v-ev-ttl, .vm-col .v-ev-ttl { white-space: normal; font-size: 13.5px; line-height: 1.35; }
   .v-col-body .v-ev-bd, .vm-col .v-ev-bd { padding: 2px 4px; }
@@ -4306,6 +4307,7 @@
   .v-btop { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
   .v-btop .v-ttl { flex: 1; }
   .v-btop .v-when { font-size: 12.5px; }
+
 
 
 
