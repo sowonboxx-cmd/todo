@@ -2568,6 +2568,7 @@
   .tcal-now::before { content: ''; position: absolute; left: -4px; top: -3px; width: 8px; height: 8px; border-radius: 4px; background: #E5484D; }
   /* téléphone */
   .tcal-mob { display: flex; flex-direction: column; gap: 12px; }
+  .tcal-mob > * { flex-shrink: 0; } /* sinon la liste du jour se tasse au lieu de défiler */
   .tcal-mc { background: var(--v-card); border-radius: 16px; padding: 12px 10px 8px; }
   .tcal-mh { display: flex; align-items: center; gap: 6px; padding: 0 4px 8px; }
   .tcal-mh b { font-size: 16px; margin-right: auto; }
@@ -4409,6 +4410,7 @@
   .v-btop { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
   .v-btop .v-ttl { flex: 1; }
   .v-btop .v-when { font-size: 12.5px; }
+
 
 
 
