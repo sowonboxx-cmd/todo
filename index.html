@@ -2568,7 +2568,11 @@
   .tcal-now::before { content: ''; position: absolute; left: -4px; top: -3px; width: 8px; height: 8px; border-radius: 4px; background: #E5484D; }
   /* téléphone */
   .tcal-mob { display: flex; flex-direction: column; gap: 12px; }
-  .tcal-mob > * { flex-shrink: 0; } /* sinon la liste du jour se tasse au lieu de défiler */
+  .tcal-mob > * { flex-shrink: 0; }
+  .tcal-in-l { animation: tcalInL .22s ease-out; } .tcal-in-r { animation: tcalInR .22s ease-out; }
+  @keyframes tcalInL { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+  @keyframes tcalInR { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .tcal-in-l, .tcal-in-r { animation: none; } } /* sinon la liste du jour se tasse au lieu de défiler */
   .tcal-mc { background: var(--v-card); border-radius: 16px; padding: 12px 10px 8px; }
   .tcal-mh { display: flex; align-items: center; gap: 6px; padding: 0 4px 8px; }
   .tcal-mh b { font-size: 16px; margin-right: auto; }
@@ -4410,6 +4414,7 @@
   .v-btop { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
   .v-btop .v-ttl { flex: 1; }
   .v-btop .v-when { font-size: 12.5px; }
+
 
 
 
@@ -13195,6 +13200,7 @@ ${opts}</select>${I.down}</span>`;
       return `<button type="button" class="tcal-md${dt.getMonth() !== calD(first).getMonth() ? ' out' : ''}${d === CAL.sel ? ' sel' : ''}${d === today ? ' tod' : ''}" data-cal-sel="${d}"><span>${dt.getDate()}</span><div class="tcal-dots">${dots}</div></button>`;
     }).join('');
     const sel = CAL.sel, sd = calD(sel);
+    setTimeout(() => { CAL.slide = ''; }, 0);
     const tasks = tm.get(sel) || [];
     const items = agOn() ? agDay(sel) : [];
     const nEv = items.filter(x => x.kind === 'ev').length, nT = tasks.filter(t => !t.is_done).length;
@@ -13205,7 +13211,7 @@ ${opts}</select>${I.down}</span>`;
         <button type="button" class="tcal-nb" data-cal-mnav="-1" aria-label="Mois précédent">${I.chevL || '‹'}</button>${sel !== today ? `<button type="button" class="tcal-today" data-cal-sel="${today}">Aujourd'hui</button>` : ''}<button type="button" class="tcal-nb" data-cal-mnav="1" aria-label="Mois suivant">${I.chevR || '›'}</button></div>
         <div class="tcal-mg">${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(w => `<div class="w">${w}</div>`).join('')}${cells}</div></div>
       <div class="tcal-dh">${label}<span>${[nEv ? `${nEv} rendez-vous` : '', nT ? `${nT} tâche${nT > 1 ? 's' : ''}` : ''].filter(Boolean).join(' · ')}</span></div>
-      ${list ? `<div class="vm-list">${list}</div>` : '<div class="vm-empty">Rien de prévu.</div>'}
+      <div class="tcal-day${CAL.slide ? ' tcal-in-' + CAL.slide : ''}">${list ? `<div class="vm-list">${list}</div>` : '<div class="vm-empty">Rien de prévu.</div>'}</div>
     </div>`;
   }
   document.addEventListener('click', (ev) => {
@@ -13627,6 +13633,31 @@ ${opts}</select>${I.down}</span>`;
   // le menu ne vient qu'en glissant depuis le bord gauche de l'écran (bande invisible de 16 px), jamais au milieu d'une page
   swipe(mroot.querySelector('[data-vm-edge]'), (dx) => { if (dx > 0) openDrawer(); });
   swipe(mroot.querySelector('[data-vm-drawer]'), (dx) => { if (dx < 0) closeDrawer(); });
+  // vue Calendrier : glisser sur la liste = jour suivant / précédent ; glisser sur le mini-calendrier = mois suivant / précédent
+  {
+    let cs = null;
+    trackEl.addEventListener('touchstart', (e) => {
+      if (V.view !== 'cal' || e.touches.length > 1) { cs = null; return; }
+      const t = e.touches[0];
+      cs = { x: t.clientX, y: t.clientY, month: !!e.target.closest('.tcal-mc') };
+    }, { passive: true });
+    trackEl.addEventListener('touchend', (e) => {
+      if (!cs || V.view !== 'cal') return;
+      const t = e.changedTouches[0], dx = t.clientX - cs.x, dy = t.clientY - cs.y;
+      const s0 = cs; cs = null;
+      if (Math.abs(dx) < 50 || Math.abs(dy) > Math.abs(dx) * 0.7) return;
+      const step = dx < 0 ? 1 : -1;
+      if (s0.month) {
+        const x = calD(CAL.month || todayISO().slice(0, 8) + '01');
+        CAL.month = calIso(new Date(x.getFullYear(), x.getMonth() + step, 1, 12));
+      } else {
+        CAL.sel = calAdd(CAL.sel || todayISO(), step);
+        CAL.month = CAL.sel.slice(0, 8) + '01';
+      }
+      CAL.slide = step > 0 ? 'l' : 'r';
+      v2Render();
+    }, { passive: true });
+  }
 
   // ----- tiroir, recherche, fiche filtres -----
   function openDrawer() { mroot.querySelector('[data-vm-drawer]').classList.add('open'); mroot.querySelector('[data-vm-drawer-bd]').classList.add('open'); }
