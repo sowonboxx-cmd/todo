@@ -48,6 +48,11 @@ tokens = '''html[data-theme="dark"], html[data-theme="dark"] #v2, html[data-them
   html[data-theme="dark"] .tcal.tcal, html[data-theme="dark"] .tcal-mob.tcal-mob { --cal-ev-bg: rgba(99,218,56,.15); --cal-ev-bar: #5BC43A; --cal-ev-t: #6BD34A; --cal-today-bg: #232325; --cal-out: #161618; }
   html[data-theme="dark"] .v-col-body.v-col-body { scrollbar-color: rgba(255,255,255,.2) transparent; }
   html[data-theme="dark"] .v-col-body.v-col-body::-webkit-scrollbar-thumb { background: rgba(255,255,255,.2); }
+  html[data-theme="dark"] [data-task-sheet][data-task-sheet] { --td-btn-bg: #2C2C2E; }
+  html[data-theme="dark"] .td-act.td-act { color: #E5E5EA; } html[data-theme="dark"] .td-act.td-act svg { color: #A1A1A6; } html[data-theme="dark"] .td-act.td-act:hover { background: #3A3A3C; }
+  html[data-theme="dark"] .td-prio.td-prio button.on { background: #3A3A3C; }
+  html[data-theme="dark"] .td-actbar.td-actbar { border-top-color: #2A2A2C; background: var(--card, #1C1C1E); }
+  html[data-theme="dark"] [data-task-sheet] .td-tcat.td-tcat.empty { color: #C7C7CC !important; }
   html[data-theme="dark"] .tcal-dots i.g.g { background: var(--cal-ev-bar); }
   html[data-theme="dark"] .tcal-dots i.r.r { background: var(--v-red); }
   html[data-theme="dark"] .tcal-ev.tcal-ev:hover, html[data-theme="dark"] .tcal-sp.tcal-sp:hover { background: rgba(99,218,56,.22); }

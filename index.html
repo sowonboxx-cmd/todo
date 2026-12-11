@@ -2487,6 +2487,31 @@
   .vm-list .v-ev-time b { font-size: 13.5px; }
   .vm-list .v-ev-meta { font-size: 12.5px; }
   .vm-list .v-ev-bd { padding: 10px 14px 4px; font-size: 13px; }
+
+  /* fiche de tâche (maquette 1-b) : tous les boutons en arrondi carré, même hauteur ; actions visibles en bas */
+  [data-task-sheet] .td-header-row [data-td-flag-btn], [data-task-sheet] .td-header-row [data-td-upload-btn], [data-task-sheet] .td-header-row [data-td-project-goto] { display: none !important; }
+  [data-task-sheet] .td-header-left { gap: 8px; }
+  [data-task-sheet] .td-header-row [data-td-project-btn] { border-radius: 11px; height: 38px; padding: 0 13px; background: var(--td-btn-bg, #F3F3F0); }
+  [data-task-sheet] .td-header-row .td-more-btn { width: 38px; height: 38px; border-radius: 11px; background: var(--td-btn-bg, #F3F3F0); }
+  [data-task-sheet] .td-tcat { height: 38px; border-radius: 11px; padding: 0 13px; font-weight: 600; }
+  [data-task-sheet] .td-tcat.empty { background: var(--td-btn-bg, #F3F3F0) !important; box-shadow: none; color: #5a5a5a !important; }
+  @media (max-width: 899px) { [data-task-sheet] .td-tcat.empty { display: none; } }
+  .td-actbar { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; margin-top: 22px; padding: 14px 0 2px; border-top: 1px solid #EFEEEA; position: sticky; bottom: 0; background: var(--card, #fff); z-index: 2; }
+  [data-td-more-menu] [data-td-more][hidden] { display: none !important; }
+  .td-act-sp { flex: 1; }
+  .td-prio { display: inline-flex; gap: 2px; padding: 3px; border-radius: 11px; background: var(--td-btn-bg, #F3F3F0); }
+  .td-prio button { width: 29px; height: 32px; border: none; border-radius: 8px; background: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0; }
+  .td-prio button i { width: 10px; height: 10px; border-radius: 5px; }
+  .td-prio button.on { background: var(--card, #fff); box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+  .td-prio button:hover:not(.on) { background: rgba(0,0,0,.05); }
+  .td-act { display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 11px; flex-shrink: 0; white-space: nowrap; border: none; border-radius: 11px; background: var(--td-btn-bg, #F3F3F0); color: #2a2a2a; font: 600 13.5px 'Inter', sans-serif; cursor: pointer; }
+  .td-act[hidden] { display: none; }
+  .td-act svg { width: 16px; height: 16px; color: #6b6b6b; }
+  .td-act:hover { background: #EAE9E5; }
+  @media (max-width: 899px) { .td-act { width: 38px; padding: 0; justify-content: center; } .td-act span { display: none; } .td-act svg { width: 18px; height: 18px; } .td-actbar { padding-bottom: calc(4px + env(safe-area-inset-bottom)); } }
+  html.td-center-mode [data-task-sheet] .td-header-row [data-td-project-btn] { height: 38px; font-size: 14.5px; }
+  html.td-center-mode [data-task-sheet] .td-header-row .ic-flat-btn { width: 38px; height: 38px; }
+  html.td-center-mode [data-task-sheet] .td-tcat { font-size: 14.5px; padding: 0 13px; border-radius: 11px; }
   /* vue Calendrier */
   .tcal, .tcal-mob { --cal-ev-bg: rgba(79,175,47,.17); --cal-ev-bar: #4FAF2F; --cal-ev-t: #2E8A1E; --cal-today-bg: #FAFAF7; --cal-out: #F7F6F3; }
   .tcal {
@@ -4475,6 +4500,8 @@
 
 
 
+
+
 /* === MODE SOMBRE (généré par tools/dark-apply.py, ne pas modifier à la main) === */
   html[data-theme="dark"], html[data-theme="dark"] #v2, html[data-theme="dark"] #v2m {
     color-scheme: dark;
@@ -4517,6 +4544,11 @@
   html[data-theme="dark"] .tcal.tcal, html[data-theme="dark"] .tcal-mob.tcal-mob { --cal-ev-bg: rgba(99,218,56,.15); --cal-ev-bar: #5BC43A; --cal-ev-t: #6BD34A; --cal-today-bg: #232325; --cal-out: #161618; }
   html[data-theme="dark"] .v-col-body.v-col-body { scrollbar-color: rgba(255,255,255,.2) transparent; }
   html[data-theme="dark"] .v-col-body.v-col-body::-webkit-scrollbar-thumb { background: rgba(255,255,255,.2); }
+  html[data-theme="dark"] [data-task-sheet][data-task-sheet] { --td-btn-bg: #2C2C2E; }
+  html[data-theme="dark"] .td-act.td-act { color: #E5E5EA; } html[data-theme="dark"] .td-act.td-act svg { color: #A1A1A6; } html[data-theme="dark"] .td-act.td-act:hover { background: #3A3A3C; }
+  html[data-theme="dark"] .td-prio.td-prio button.on { background: #3A3A3C; }
+  html[data-theme="dark"] .td-actbar.td-actbar { border-top-color: #2A2A2C; background: var(--card, #1C1C1E); }
+  html[data-theme="dark"] [data-task-sheet] .td-tcat.td-tcat.empty { color: #C7C7CC !important; }
   html[data-theme="dark"] .tcal-dots i.g.g { background: var(--cal-ev-bar); }
   html[data-theme="dark"] .tcal-dots i.r.r { background: var(--v-red); }
   html[data-theme="dark"] .tcal-ev.tcal-ev:hover, html[data-theme="dark"] .tcal-sp.tcal-sp:hover { background: rgba(99,218,56,.22); }
@@ -4690,6 +4722,16 @@ html[data-theme="dark"] .v-icon-btn:hover { background: rgba(255,255,255,0.05); 
 html[data-theme="dark"] .v-col-body::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.16); }
 html[data-theme="dark"] .v-switch .trk { background: #3a3a3c; }
 html[data-theme="dark"] .vm-ibtn:active { background: rgba(255,255,255,0.05); }
+html[data-theme="dark"] [data-task-sheet] .td-header-row [data-td-project-btn] { background: var(--td-btn-bg, #242426); }
+html[data-theme="dark"] [data-task-sheet] .td-header-row .td-more-btn { background: var(--td-btn-bg, #242426); }
+html[data-theme="dark"] [data-task-sheet] .td-tcat.empty { background: var(--td-btn-bg, #242426) !important; color: #d2d2d6 !important; }
+html[data-theme="dark"] .td-actbar { border-top: 1px solid #2a2a2c; background: var(--card, #1c1c1e); }
+html[data-theme="dark"] .td-prio { background: var(--td-btn-bg, #242426); }
+html[data-theme="dark"] .td-prio button.on { background: var(--card, #1c1c1e); }
+html[data-theme="dark"] .td-prio button:hover:not(.on) { background: rgba(255,255,255,0.05); }
+html[data-theme="dark"] .td-act { background: var(--td-btn-bg, #242426); color: #f2f2f3; }
+html[data-theme="dark"] .td-act svg { color: #d2d2d6; }
+html[data-theme="dark"] .td-act:hover { background: #2c2c2e; }
 html[data-theme="dark"] .tcal-c { border: 1.5px solid var(--v-chk-ring, #2a2a2c); }
 html[data-theme="dark"] .tcal-dots i { background: var(--v-chk-ring, #3a3a3c); }
 html[data-theme="dark"] .ag-bd { background: rgba(255,255,255,0.18); }
@@ -5690,17 +5732,13 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
                       <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5.5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="18.5" cy="12" r="1.8"/></svg>
                     </button>
                     <div class="td-more-menu" data-td-more-menu role="menu" hidden>
-                      <button type="button" role="menuitem" class="td-more-mob" data-td-more="flag">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 21V3.5"/><path d="M6.5 4.5h11l-2 4 2 4h-11"/></svg>
-                        <span>Priorité</span>
+                      <button type="button" role="menuitem" data-td-more="goto" hidden>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.5" cy="6.5" r="1" fill="currentColor"/><circle cx="4.5" cy="12" r="1" fill="currentColor"/><circle cx="4.5" cy="17.5" r="1" fill="currentColor"/></svg>
+                        <span>Voir les tâches de la page</span>
                       </button>
-                      <button type="button" role="menuitem" class="td-more-mob" data-td-more="upload">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg>
-                        <span>Ajouter une image</span>
-                      </button>
-                      <button type="button" role="menuitem" data-td-more="subtask">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4.5" width="6" height="6" rx="1.6"/><path d="M14 7.5h6M4 17h6M14 17h6M17 14v6"/></svg>
-                        <span>Ajouter une sous-tâche</span>
+                      <button type="button" role="menuitem" class="td-more-mob" data-td-more="tcat" hidden>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 13.5l-7 7a2 2 0 0 1-2.8 0L3.5 13.3V3.5h9.8l7.2 7.2a2 2 0 0 1 0 2.8z"/><circle cx="8" cy="8" r="1.4" fill="currentColor"/></svg>
+                        <span>Catégorie</span>
                       </button>
                       <button type="button" role="menuitem" data-td-more="source">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>
@@ -5709,10 +5747,6 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
                       <button type="button" role="menuitem" data-td-more="fav">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>
                         <span data-td-more-fav-label>Ajouter en favori</span>
-                      </button>
-                      <button type="button" role="menuitem" data-td-more="dup">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="2.4"/><path d="M15.5 8.5V6.9A2.4 2.4 0 0 0 13.1 4.5H6.9A2.4 2.4 0 0 0 4.5 6.9v6.2a2.4 2.4 0 0 0 2.4 2.4h1.6"/></svg>
-                        <span>Dupliquer</span>
                       </button>
                       <button type="button" role="menuitem" class="danger" data-td-more="delete">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/></svg>
@@ -5765,6 +5799,19 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
               </div>
 
               <div class="td-images" data-td-images></div>
+
+              <div class="td-actbar" data-td-actbar>
+                <div class="td-prio" role="group" aria-label="Priorité">
+                  <button type="button" data-td-prio="high" aria-label="Priorité haute" title="Haute"><i style="background:var(--danger)"></i></button>
+                  <button type="button" data-td-prio="med" aria-label="Priorité moyenne" title="Moyenne"><i style="background:var(--accent-pvpp)"></i></button>
+                  <button type="button" data-td-prio="low" aria-label="Priorité basse" title="Basse"><i style="background:var(--accent-manga-blue)"></i></button>
+                  <button type="button" data-td-prio="none" aria-label="Aucune priorité" title="Aucune"><i style="background:#8b8b8b"></i></button>
+                </div>
+                <span class="td-act-sp"></span>
+                <button type="button" class="td-act" data-td-act="subtask" aria-label="Ajouter une sous-tâche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4.5" width="6" height="6" rx="1.6"/><path d="M14 7.5h6M4 17h6M14 17h6M17 14v6"/></svg><span>Sous-tâche</span></button>
+                <button type="button" class="td-act" data-td-act="dup" aria-label="Dupliquer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="2.4"/><path d="M15.5 8.5V6.9A2.4 2.4 0 0 0 13.1 4.5H6.9A2.4 2.4 0 0 0 4.5 6.9v6.2a2.4 2.4 0 0 0 2.4 2.4h1.6"/></svg><span>Dupliquer</span></button>
+                <button type="button" class="td-act" data-td-act="upload" aria-label="Ajouter une image"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg><span>Image</span></button>
+              </div>
 
               <div class="td-danger-row">
                 <button type="button" class="td-favorite-btn" data-td-favorite-btn>Ajouter en favoris</button>
@@ -7074,6 +7121,7 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
   async function setTdPriority(sheet, val) {
     sheet.querySelectorAll('[data-td-flag-options] .opt-row').forEach(r => r.classList.toggle('selected', r.dataset.val === val));
     sheet.querySelectorAll('[data-td-priority-quick] .qp-flag').forEach(b => b.classList.toggle('active', b.dataset.setPriority === val));
+    sheet.querySelectorAll('[data-td-prio]').forEach(b => { b.classList.toggle('on', b.dataset.tdPrio === val); b.setAttribute('aria-pressed', String(b.dataset.tdPrio === val)); });
     applyFlagColor(sheet, val);
     const cb = sheet.querySelector('[data-td-checkbox]');
     if (cb) { cb.classList.remove('p-high', 'p-med', 'p-low', 'p-none'); cb.classList.add('p-' + val); }
@@ -7880,6 +7928,7 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
     applyFlagColor(sheet, record.priority);
     sheet.querySelectorAll('[data-td-flag-options] .opt-row').forEach(r => r.classList.toggle('selected', r.dataset.val === (record.priority || 'none')));
     sheet.querySelectorAll('[data-td-priority-quick] .qp-flag').forEach(b => b.classList.toggle('active', b.dataset.setPriority === (record.priority || 'none')));
+    sheet.querySelectorAll('[data-td-prio]').forEach(b => { b.classList.toggle('on', b.dataset.tdPrio === (record.priority || 'none')); b.setAttribute('aria-pressed', String(b.dataset.tdPrio === (record.priority || 'none'))); });
 
     renderTdImages(sheet, record);
     renderTdSources(sheet, record);
@@ -7923,6 +7972,8 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
       gotoBtn.style.display = 'none';
     }
     if (window.tcatSheetSync) window.tcatSheetSync(sheet, isSubtask ? null : record);
+    { const gi = sheet.querySelector('[data-td-more="goto"]'); if (gi) gi.hidden = !gotoBtn || gotoBtn.style.display === 'none'; }
+    sheet.querySelectorAll('[data-td-act="subtask"], [data-td-act="dup"]').forEach(b => { b.hidden = isSubtask; });
 
     // sous-tâches : uniquement pour une tâche (pas d'imbrication)
     sheet.querySelector('[data-td-add-speed-btn]')?.classList.toggle('hidden-nest', isSubtask);
@@ -8057,8 +8108,20 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
         else if (act === 'subtask') setTimeout(() => tdStFocusAdd(sheet), 0);
         else if (act === 'source') sheet.querySelector('[data-td-add-source-row]')?.click();
         else if (act === 'dup') duplicateTodo(sheet);
+        else if (act === 'goto') sheet.querySelector('[data-td-project-goto]')?.click();
+        else if (act === 'tcat') { const b = sheet.querySelector('[data-td-tcat]'); if (b && window.openTaskCatMenu) window.openTaskCatMenu(moreBtn, sheet.dataset.recordId); }
       });
     })();
+    // barre du bas : priorité en un clic, sous-tâche, dupliquer, image
+    sheet.querySelector('[data-td-actbar]')?.addEventListener('click', async (e) => {
+      const pr = e.target.closest('[data-td-prio]');
+      if (pr) { await setTdPriority(sheet, pr.dataset.tdPrio); return; }
+      const ac = e.target.closest('[data-td-act]'); if (!ac) return;
+      const act = ac.dataset.tdAct;
+      if (act === 'subtask') setTimeout(() => tdStFocusAdd(sheet), 0);
+      else if (act === 'dup') duplicateTodo(sheet);
+      else if (act === 'upload') sheet.querySelector('[data-td-upload-btn]')?.click();
+    });
     sheet.querySelector('[data-td-favorite-btn]')?.addEventListener('click', async () => {
       const btn = sheet.querySelector('[data-td-favorite-btn]');
       const nowFav = !btn.classList.contains('active');
@@ -12411,6 +12474,7 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
   // puce catégorie dans la fiche d'une tâche
   function tcatSheetSync(sheet, record) {
     const btn = sheet.querySelector('[data-td-tcat]'); if (!btn) return;
+    const mi0 = sheet.querySelector('[data-td-more="tcat"]'); if (mi0) mi0.hidden = true;
     if (!record || TC.missing || !TC.loaded) { btn.hidden = true; return; }
     buildMaps();
     const p = projOf(record);
@@ -12422,6 +12486,7 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
     btn.classList.toggle('empty', !c);
     btn.textContent = c ? c.name : '+ Catégorie';
     btn.setAttribute('aria-label', c ? `Catégorie : ${c.name} — changer` : 'Choisir une catégorie');
+    const mi = sheet.querySelector('[data-td-more="tcat"]'); if (mi) mi.hidden = !!c;
   }
   // petit crayon à côté d'une catégorie : renommer, changer la couleur, supprimer, sans passer par la fenêtre de gestion
   const tcEditBtn = c => `<button type="button" class="v-tcedit" data-v-tcedit="${c.id}" aria-label="Modifier la catégorie ${esc(c.name)}" title="Modifier">${svg('<path d="M14.5 5.5l4 4L8.5 19.5H4.5v-4z"/><path d="M12.5 7.5l4 4"/>')}</button>`;
