@@ -2512,6 +2512,12 @@
   html.td-center-mode [data-task-sheet] .td-header-row [data-td-project-btn] { height: 38px; font-size: 14.5px; }
   html.td-center-mode [data-task-sheet] .td-header-row .ic-flat-btn { width: 38px; height: 38px; }
   html.td-center-mode [data-task-sheet] .td-tcat { font-size: 14.5px; padding: 0 13px; border-radius: 11px; }
+  /* jour en cours bien visible (ordi seulement), discret : liseré bleu + petite mention */
+  .v-col.v-col-today { box-shadow: inset 0 0 0 1.5px rgba(62,114,166,.45); background: rgba(62,114,166,.035); }
+  .v-col-todaytag { margin-left: auto; font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #3E72A6; }
+  .v-col-today .v-col-head .v-icon-btn { margin-left: 8px; }
+  .tcal-cell.today { box-shadow: inset 0 0 0 1.5px rgba(62,114,166,.45); }
+  .tcal-hcol.today { background: rgba(62,114,166,.035); }
   /* vue Calendrier */
   .tcal, .tcal-mob { --cal-ev-bg: rgba(79,175,47,.17); --cal-ev-bar: #4FAF2F; --cal-ev-t: #2E8A1E; --cal-today-bg: #FAFAF7; --cal-out: #F7F6F3; }
   .tcal {
@@ -4439,6 +4445,7 @@
   .v-btop { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
   .v-btop .v-ttl { flex: 1; }
   .v-btop .v-when { font-size: 12.5px; }
+
 
 
 
@@ -13442,8 +13449,9 @@ ${opts}</select>${I.down}</span>`;
       <div class="v-board" data-v-scroll="board">${cols.map(col => {
         const tasks = colTasks(col, all);
         const addDate = col.date || (col.key === 'n' ? '' : col.key === 'l' ? col.drop : null);
-        return `<div class="v-col" data-v-dropcol="${col.key}">
-          <div class="v-col-head${col.late ? ' late' : ''}"><h2>${col.title}</h2>${col.wd ? `<span class="v-col-wd">${col.wd}</span>` : ''}<span class="v-col-n">${tasks.length}</span>
+        const isToday = col.date && col.date === todayISO();
+        return `<div class="v-col${isToday ? ' v-col-today' : ''}" data-v-dropcol="${col.key}">
+          <div class="v-col-head${col.late ? ' late' : ''}"><h2>${col.title}</h2>${col.wd ? `<span class="v-col-wd">${col.wd}</span>` : ''}<span class="v-col-n">${tasks.length}</span>${isToday ? '<span class="v-col-todaytag">Aujourd\'hui</span>' : ''}
             ${col.key !== 'o' ? `<button type="button" class="v-icon-btn" data-v-new-date="${addDate ?? ''}" aria-label="Ajouter une tâche : ${col.title}">${I.plus}</button>` : ''}</div>
           <div class="v-col-body" data-v-scroll="col-${col.key}">${agMerge(tasks, agDay(col.date), t => cardHtml(t, col)) || '<div class="v-empty" style="padding:28px 0">Aucune tâche</div>'}</div>
         </div>`;
