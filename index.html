@@ -2474,19 +2474,24 @@
   .v-ev-meta svg:first-child { color: var(--ev-bar); }
   .v-ev-meta span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   .v-ev-meta i { font-style: normal; color: var(--v-faint); }
-  .v-ev-bd { display: flex; align-items: center; gap: 7px; padding: 7px 14px; font-size: 12.5px; color: var(--v-muted); }
-  .v-ev-bd svg { width: 13px; height: 13px; flex-shrink: 0; color: #F5A524; }
+  /* anniversaires : toujours en tête, pastille rose pleine pour qu'ils ressortent */
+  .v-ev-bd { display: flex; align-items: center; gap: 9px; margin: 6px 0; padding: 7px 12px 7px 9px; border-radius: 10px; background: rgba(232,69,122,.11); font-size: 13px; font-weight: 500; color: var(--v-ink); }
+  .v-ev-bd .bdi { width: 24px; height: 24px; border-radius: 50%; background: #E8457A; display: grid; place-items: center; flex-shrink: 0; }
+  .v-ev-bd .bdi svg { width: 14px; height: 14px; color: #fff; }
+  .v-ev-bd span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .v-ev-bd b { font-weight: 700; }
+  .v-ev-bd i { font-style: normal; color: var(--v-muted); font-weight: 500; }
   /* Kanban : carte comme les tâches */
   .v-col-body .v-ev, .vm-col .v-ev { margin: 0; padding: 11px 12px 11px 16px; border-radius: 12px; gap: 10px; flex-shrink: 0; }
   .v-col-body .v-ev-bd, .vm-col .v-ev-bd, .vm-list .v-ev, .vm-list .v-ev-bd { flex-shrink: 0; }
   .v-col-body .v-ev-time, .vm-col .v-ev-time { flex-basis: 40px; }
   .v-col-body .v-ev-ttl, .vm-col .v-ev-ttl { white-space: normal; font-size: 13.5px; line-height: 1.35; }
-  .v-col-body .v-ev-bd, .vm-col .v-ev-bd { padding: 2px 4px; }
+  .v-col-body .v-ev-bd, .vm-col .v-ev-bd { margin: 0; padding: 8px 10px 8px 8px; border-radius: 12px; }
   .vm-list .v-ev { margin: 6px 8px; padding: 11px 12px 11px 16px; border-radius: 12px; }
   .vm-list .v-ev-ttl { font-size: 15px; font-weight: 600; }
   .vm-list .v-ev-time b { font-size: 13.5px; }
   .vm-list .v-ev-meta { font-size: 12.5px; }
-  .vm-list .v-ev-bd { padding: 10px 14px 4px; font-size: 13px; }
+  .vm-list .v-ev-bd { margin: 6px 8px; padding: 9px 12px 9px 9px; border-radius: 12px; font-size: 14px; }
 
   /* fiche de tâche (maquette 1-b) : tous les boutons en arrondi carré, même hauteur ; actions visibles en bas */
   [data-task-sheet] .td-header-row [data-td-flag-btn], [data-task-sheet] .td-header-row [data-td-upload-btn], [data-task-sheet] .td-header-row [data-td-project-goto] { display: none !important; }
@@ -2565,8 +2570,8 @@
   .tcal-tk.done { color: var(--v-faint); }
   .tcal-tk.done .tt { text-decoration: line-through; }
   .tcal-tk.done .tcal-c { background: var(--v-check); border-color: var(--v-check); }
-  .tcal-bd { font-size: 11px; color: var(--v-muted); gap: 5px; padding: 2px 5px; cursor: default; }
-  .tcal-bd svg { width: 11px; height: 11px; color: #F5A524; flex-shrink: 0; }
+  .tcal-bd { font-size: 11px; color: var(--v-ink); gap: 5px; padding: 2px 5px; cursor: default; background: rgba(232,69,122,.11); border-radius: 6px; }
+  .tcal-bd svg { width: 11px; height: 11px; color: #E8457A; flex-shrink: 0; }
   .tcal-bd small { color: var(--v-faint); font-size: 10.5px; }
   .tcal-more { align-self: flex-start; border: none; background: none; padding: 2px 5px; font: 600 11px 'Inter', sans-serif; color: var(--v-faint); cursor: pointer; border-radius: 5px; flex-shrink: 0; }
   .tcal-more:hover { background: var(--v-soft); color: var(--v-ink); }
@@ -4445,6 +4450,7 @@
   .v-btop { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
   .v-btop .v-ttl { flex: 1; }
   .v-btop .v-when { font-size: 12.5px; }
+
 
 
 
@@ -13001,7 +13007,7 @@ ${opts}</select>${I.down}</span>`;
   function agHtml(it) {
     if (it.kind === 'bd') {
       const b = it.b;
-      return `<div class="v-ev-bd">${AG_IC.gift}<span>Anniversaire de ${esc(b.name)}${b.age ? ` · ${b.age} ans` : ''}${it.week ? ` · ${weekdayOf(b.date)} ${+b.date.slice(8)}` : ''}</span></div>`;
+      return `<div class="v-ev-bd"><span class="bdi">${AG_IC.gift}</span><span>Anniversaire de <b>${esc(b.name)}</b>${b.age ? ` <i>· ${b.age} ans</i>` : ''}${it.week ? ` <i>· ${weekdayOf(b.date)} ${+b.date.slice(8)}</i>` : ''}</span></div>`;
     }
     const e = it.e;
     const now = new Date(), nowHM = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
@@ -13086,6 +13092,9 @@ ${opts}</select>${I.down}</span>`;
   // glisse les rendez-vous entre les tâches : avant la première tâche (non faite) qui vient plus tard ; tâches sans heure après les rendez-vous du jour
   function agMerge(rows, items, rowFn) {
     if (!items.length) return rows.map(rowFn).join('');
+    // anniversaires toujours tout en haut, avant les tâches en retard et les rendez-vous
+    const bds = items.filter(x => x.kind === 'bd');
+    if (bds.length) return bds.map(agHtml).join('') + agMerge(rows, items.filter(x => x.kind !== 'bd'), rowFn);
     const tKey = t => t.is_done || !t.due_date ? '~' : t.due_date + ' ' + (t.due_time ? t.due_time.slice(0, 5) : '99:99');
     let i = 0, out = '';
     rows.forEach(t => { const k = tKey(t); while (i < items.length && items[i].key < k) out += agHtml(items[i++]); out += rowFn(t); });
