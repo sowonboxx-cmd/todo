@@ -1,21 +1,32 @@
 -- Données du widget Claude de l'iPhone (Ultimate Dashboard) : lues chaque heure par une tâche programmée
--- via le connecteur Supabase (select public.widget_feed()). Titres coupés à 40 caractères (rendez-vous 25) (au mot) pour tenir dans le widget.
--- Schéma seulement, aucune donnée.
+-- via le connecteur Supabase (select public.widget_feed()). Schéma seulement, aucune donnée.
+-- from / dots : un chiffre par jour du 1er du mois à la fin du mois +2 (1 anniversaire, 2 rendez-vous, 4 tâches, additionnés).
+-- tasks : les 30 retards les plus récents + les tâches des 14 prochains jours ; ev : rendez-vous des 14 prochains jours ;
+-- bd : anniversaires de toute la période. Titres coupés au mot (tâches 40, rendez-vous 25).
 create or replace function public.widget_feed() returns json
 language sql stable security definer set search_path = public as $$
 with d as (select (now() at time zone 'Europe/Paris')::date t),
-k as (select t.id, t.title, left(t.due_time::text, 5) tm, t.priority p, pg.title pg, pr.name pj,
+r as (select date_trunc('month', t)::date f, (date_trunc('month', t) + interval '3 months' - interval '1 day')::date l, t from d),
+k as (select t.id, t.title, left(t.due_time::text, 5) tm, t.priority p,
   case when t.repeat_rule in ('Daily', 'Every day') then (select t from d) else t.due_date end dd
-  from todos t join pages pg on pg.id = t.page_id left join projects pr on pr.id = pg.project_id
+  from todos t join pages pg on pg.id = t.page_id
   where not t.is_done and not t.is_archived and t.parent_todo_id is null and coalesce(pg.page_type, '') <> 'doc' and not pg.is_archived
-  and t.due_date <= (select t from d) + 1),
-sel as ((select * from k where dd >= (select t from d)) union all (select * from (select * from k where dd < (select t from d) order by dd desc limit 40) o))
+  and t.due_date is not null and t.due_date <= (select l from r)),
+sel as ((select * from (select * from k where dd < (select t from d) order by dd desc limit 30) o)
+  union all (select * from (select * from k where dd between (select t from d) and (select t from d) + 13 order by dd limit 50) u)),
+days as (select g::date dt from r, generate_series(r.f, r.l, interval '1 day') g),
+ev as (select (e->>'date')::date dt, e from widget_agenda w, jsonb_array_elements(coalesce(w.body->'range'->'events', '[]')) e),
+bdd as (select days.dt, b.name, b.year from days join birthdays b on b.month = extract(month from days.dt) and b.day = extract(day from days.dt))
 select json_build_object(
  'at', to_char(now() at time zone 'utc', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'),
  'late', (select count(*) from k where dd < (select t from d)),
- 'tasks', (select coalesce(json_agg(json_build_object('id', id, 'n', case when length(title) > 40 then regexp_replace(left(title, 41), '\s+\S*$', '') else title end, 'due', dd, 'tm', coalesce(tm, ''), 'p', coalesce(p, 'none'), 'where', left(concat_ws(' › ', pj, pg), 25)) order by dd desc), '[]') from (select * from sel order by dd desc limit 60) x),
- 'bd', (select coalesce(json_agg(json_build_object('n', name, 'm', month, 'd', day, 'y', coalesce(year, 0))), '[]') from birthdays, d where (month, day) in ((extract(month from d.t)::int, extract(day from d.t)::int), (extract(month from d.t + 1)::int, extract(day from d.t + 1)::int))),
- 'ev', (select coalesce(json_agg(json_build_object('date', e->>'date', 'all', coalesce((e->>'allDay')::boolean, false), 'start', coalesce(e->>'start', ''), 'end', coalesce(e->>'end', ''), 'title', case when length(e->>'title') > 25 then regexp_replace(left(e->>'title', 26), '\s+\S*$', '') else coalesce(e->>'title', '') end, 'place', case when length(e->>'location') > 40 then regexp_replace(left(e->>'location', 41), '\s+\S*$', '') else coalesce(e->>'location', '') end)), '[]') from widget_agenda w, jsonb_array_elements(coalesce(w.body->'today'->'events', '[]') || coalesce(w.body->'tomorrow'->'events', '[]')) e)
+ 'from', (select f from r),
+ 'dots', (select string_agg(((case when exists (select 1 from bdd where bdd.dt = days.dt) then 1 else 0 end)
+     + (case when exists (select 1 from ev where ev.dt = days.dt) then 2 else 0 end)
+     + (case when exists (select 1 from k where k.dd = days.dt) then 4 else 0 end))::text, '' order by days.dt) from days),
+ 'tasks', (select coalesce(json_agg(json_build_object('id', id, 'n', case when length(title) > 40 then regexp_replace(left(title, 41), '\s+\S*$', '') else title end, 'due', dd, 'tm', coalesce(tm, ''), 'p', coalesce(p, 'none')) order by dd desc), '[]') from sel),
+ 'bd', (select coalesce(json_agg(json_build_object('n', left(name, 24), 'd', dt, 'a', case when year is null then 0 else extract(year from dt)::int - year end) order by dt), '[]') from bdd),
+ 'ev', (select coalesce(json_agg(json_build_object('date', dt, 'all', coalesce((e->>'allDay')::boolean, false), 'start', coalesce(e->>'start', ''), 'end', coalesce(e->>'end', ''), 'title', case when length(e->>'title') > 25 then regexp_replace(left(e->>'title', 26), '\s+\S*$', '') else coalesce(e->>'title', '') end) order by dt, e->>'start'), '[]') from ev where dt between (select t from d) and (select t from d) + 13)
 )
 $$;
 revoke all on function public.widget_feed() from public, anon, authenticated;

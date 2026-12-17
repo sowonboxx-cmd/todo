@@ -54,11 +54,21 @@ Deno.serve(async (req) => {
     return { title: t.title, priority: t.priority || 'none', time: t.due_time ? String(t.due_time).slice(0, 5) : null, sub: s && s.all ? `${s.done}/${s.all}` : null, where: pageWhere.get(t.page_id) || '' };
   });
 
-  const events: any[] = [];
+  // rendez-vous du 1er du mois jusqu'à la fin du mois +2 (calendrier du widget Claude)
+  const y = +today.slice(0, 4), m = +today.slice(5, 7);
+  const rangeFrom = today.slice(0, 8) + '01';
+  const rangeTo = new Date(Date.UTC(y, m + 2, 0)).toISOString().slice(0, 10);
+  const events: any[] = [], range: any[] = [];
   await Promise.all((sources || []).map(async (s: any) => {
-    try { expand(await fetchIcs(s.url), today, tomorrow, s.name).forEach((e: any) => events.push({ date: e.date, allDay: e.allDay, start: e.start, end: e.end, title: e.title, location: (e.location || '').split('\n')[0], link: e.link })); }
+    try {
+      expand(await fetchIcs(s.url), rangeFrom, rangeTo, s.name).forEach((e: any) => {
+        range.push({ date: e.date, allDay: e.allDay, start: e.start, end: e.end, title: e.title });
+        if (e.date === today || e.date === tomorrow) events.push({ date: e.date, allDay: e.allDay, start: e.start, end: e.end, title: e.title, location: (e.location || '').split('\n')[0], link: e.link });
+      });
+    }
     catch (_) { /* calendrier indisponible : on affiche quand même les tâches */ }
   }));
+  range.sort((a, b) => (a.date + (a.start || '')).localeCompare(b.date + (b.start || '')));
   events.sort((a, b) => (a.date + (a.start || '')).localeCompare(b.date + (b.start || '')));
   const bd = (d: string) => (bdays || []).filter((b: any) => b.month === +d.slice(5, 7) && b.day === +d.slice(8, 10)).map((b: any) => ({ name: b.name, age: b.year ? +d.slice(0, 4) - b.year : null }));
   const lateList = list.filter((t: any) => !daily(t) && t.due_date && t.due_date < today);
@@ -70,6 +80,6 @@ Deno.serve(async (req) => {
   return json({
     today: { date: today, events: events.filter(e => e.date === today), tasks: tasksFor(today), birthdays: bd(today) },
     tomorrow: { date: tomorrow, events: events.filter(e => e.date === tomorrow), tasks: tasksFor(tomorrow), birthdays: bd(tomorrow) },
-    late, overdue, at: new Date().toISOString(),
+    late, overdue, range: { from: rangeFrom, to: rangeTo, events: range }, at: new Date().toISOString(),
   });
 });
