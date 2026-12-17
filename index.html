@@ -1355,6 +1355,7 @@
   .dp-big b { font: 700 21px 'Inter', sans-serif; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .dp-big small { font: 500 13.5px 'Inter', sans-serif; color: #8b8a85; min-height: 16px; }
   .dp-acts { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+  .dp-acts-foot { display: none; }
   .dp-cancel { border: none; background: none; font: 500 15px 'Inter', sans-serif; color: #8b8a85; padding: 8px 8px; cursor: pointer; }
   .dp-cancel:hover { color: var(--ink); }
   .dp-ok { border: none; background: #1f1f1f; color: #fff; font: 600 14px 'Inter', sans-serif; padding: 8px 16px; border-radius: 10px; cursor: pointer; }
@@ -1389,6 +1390,8 @@
     .dp-quick .dp-q-month, [data-view="date"] .dd-clear-date, .dp-chip[data-time-toggle], [data-view="date"] .time-wheel, .quick-popover .time-wheel { display: none !important; }
     .dp-quick .dp-q-clear { display: flex !important; }
     .dp-hg { display: block !important; margin: 2px 0 6px; }
+    .dp-head .dp-acts { display: none; }
+    .dp-acts-foot { display: flex !important; justify-content: flex-end; gap: 6px; padding: 10px 0 2px; }
   }
   .dp-hg-lb { display: flex; align-items: center; justify-content: space-between; margin: 10px 0 7px; font: 600 11.5px 'Inter', sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #8b8a85; }
   .dp-hg-x { border: none; background: none; padding: 0; font: 500 12.5px 'Inter', sans-serif; letter-spacing: 0; text-transform: none; color: #8b8a85; cursor: pointer; }
@@ -4534,6 +4537,7 @@
 
 
 
+
 /* === MODE SOMBRE (généré par tools/dark-apply.py, ne pas modifier à la main) === */
   html[data-theme="dark"], html[data-theme="dark"] #v2, html[data-theme="dark"] #v2m {
     color-scheme: dark;
@@ -5943,6 +5947,7 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
                 <div class="tw-col" data-tw-m role="listbox" aria-label="Minutes"></div>
               </div>
               <button type="button" class="dd-clear dd-clear-date" data-date-clear>Effacer la date</button>
+              <div class="dp-acts dp-acts-foot"><button type="button" class="dp-cancel" data-back>Annuler</button><button type="button" class="dp-ok" data-back>OK</button></div>
             </div>
 
             <!-- VIEW: time -->
@@ -6344,6 +6349,7 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
                 <div class="tw-col" data-tw-m role="listbox" aria-label="Minutes"></div>
               </div>
               <button type="button" class="dd-clear dd-clear-date" data-date-clear>Effacer la date</button>
+              <div class="dp-acts dp-acts-foot"><button type="button" class="dp-cancel" data-back>Annuler</button><button type="button" class="dp-ok" data-back>OK</button></div>
             </div>
 
             <!-- VIEW: time -->
@@ -10956,9 +10962,15 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
       const back = e.target.closest('[data-back]');
       if (back) { popView(sheet); return; }
     });
-    sheet.querySelector('[data-at-title]')?.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') { e.preventDefault(); sheet.querySelector('[data-at-save]')?.click(); }
-    });
+    // Entrée dans le titre (ou Cmd/Ctrl + Entrée partout dans la fiche) valide la tâche
+    sheet.addEventListener('keydown', (e) => {
+      if (!(e.key === 'Enter' || e.keyCode === 13) || e.isComposing || e.shiftKey) return;
+      const inTitle = e.target.matches?.('[data-at-title]');
+      if (!inTitle && !(e.metaKey || e.ctrlKey)) return;
+      e.preventDefault(); e.stopPropagation();
+      sheet.querySelector('[data-at-save]')?.click();
+    }, true);
+    sheet.querySelector('[data-at-title]')?.setAttribute('enterkeyhint', 'send');
     wireBoldShortcut(sheet.querySelector('[data-at-desc]'));
     sheet.querySelectorAll('.at-type-tab').forEach(tab => {
       tab.addEventListener('click', () => {
