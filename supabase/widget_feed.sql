@@ -2,7 +2,13 @@
 -- via le connecteur Supabase (select public.widget_feed()). Schéma seulement, aucune donnée.
 -- from / dots : un chiffre par jour du 1er du mois à la fin du mois +2 (1 anniversaire, 2 rendez-vous, 4 tâches, additionnés).
 -- tasks : les 30 retards les plus récents + les tâches des 14 prochains jours ; ev : rendez-vous des 14 prochains jours ;
--- bd : anniversaires de toute la période. Titres coupés au mot (tâches 40, rendez-vous 25).
+-- bd : anniversaires de toute la période. Titres coupés pour tenir sur une ligne (widget_cut : 28 caractères au mot, 15 en japonais).
+create or replace function public.widget_cut(t text) returns text language sql immutable as $$
+  select case when t is null then ''
+    when octet_length(t) > length(t) * 2 then left(t, 15)
+    when length(t) > 28 then coalesce(nullif(regexp_replace(left(t, 29), '\s+\S*$', ''), ''), left(t, 28))
+    else t end
+$$;
 create or replace function public.widget_feed() returns json
 language sql stable security definer set search_path = public as $$
 with d as (select (now() at time zone 'Europe/Paris')::date t),
@@ -24,9 +30,9 @@ select json_build_object(
  'dots', (select string_agg(((case when exists (select 1 from bdd where bdd.dt = days.dt) then 1 else 0 end)
      + (case when exists (select 1 from ev where ev.dt = days.dt) then 2 else 0 end)
      + (case when exists (select 1 from k where k.dd = days.dt) then 4 else 0 end))::text, '' order by days.dt) from days),
- 'tasks', (select coalesce(json_agg(json_build_object('id', id, 'n', case when length(title) > 40 then regexp_replace(left(title, 41), '\s+\S*$', '') else title end, 'due', dd, 'tm', coalesce(tm, ''), 'p', coalesce(p, 'none')) order by dd desc), '[]') from sel),
+ 'tasks', (select coalesce(json_agg(json_build_object('id', id, 'n', public.widget_cut(title), 'due', dd, 'tm', coalesce(tm, ''), 'p', coalesce(p, 'none')) order by dd desc), '[]') from sel),
  'bd', (select coalesce(json_agg(json_build_object('n', left(name, 24), 'd', dt, 'a', case when year is null then 0 else extract(year from dt)::int - year end) order by dt), '[]') from bdd),
- 'ev', (select coalesce(json_agg(json_build_object('date', dt, 'all', coalesce((e->>'allDay')::boolean, false), 'start', coalesce(e->>'start', ''), 'end', coalesce(e->>'end', ''), 'title', case when length(e->>'title') > 25 then regexp_replace(left(e->>'title', 26), '\s+\S*$', '') else coalesce(e->>'title', '') end) order by dt, e->>'start'), '[]') from ev where dt between (select t from d) and (select t from d) + 13)
+ 'ev', (select coalesce(json_agg(json_build_object('date', dt, 'all', coalesce((e->>'allDay')::boolean, false), 'start', coalesce(e->>'start', ''), 'end', coalesce(e->>'end', ''), 'title', public.widget_cut(e->>'title')) order by dt, e->>'start'), '[]') from ev where dt between (select t from d) and (select t from d) + 13)
 )
 $$;
 revoke all on function public.widget_feed() from public, anon, authenticated;
