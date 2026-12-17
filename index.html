@@ -2506,6 +2506,15 @@
   html[data-theme="dark"] .tcal-bd svg { color: #FFC979; }
   html[data-theme="dark"] body .v-ev-bd .bdi { background: #FFB340; }
   html[data-theme="dark"] body .v-ev-bd .bdi svg { color: #5A3500; }
+  /* mobile : anniversaires en bleu */
+  #v2m .v-ev-bd, #v2m .tcal-bd { background: rgba(37,99,217,.10); }
+  #v2m .v-ev-bd .bdi { background: #2563D9; }
+  #v2m .v-ev-bd .bdi svg { color: #fff; }
+  #v2m .tcal-bd svg { color: #2563D9; }
+  html[data-theme="dark"] body #v2m .v-ev-bd, html[data-theme="dark"] body #v2m .tcal-bd { background: rgba(80,140,255,.22); }
+  html[data-theme="dark"] body #v2m .v-ev-bd .bdi { background: #2563D9; }
+  html[data-theme="dark"] body #v2m .v-ev-bd .bdi svg { color: #fff; }
+  html[data-theme="dark"] body #v2m .tcal-bd svg { color: #7FAEFF; }
   /* Kanban : carte comme les tâches */
   .v-col-body .v-ev, .vm-col .v-ev { margin: 0; padding: 11px 12px 11px 16px; border-radius: 12px; gap: 10px; flex-shrink: 0; }
   .v-col-body .v-ev-bd, .vm-col .v-ev-bd, .vm-list .v-ev, .vm-list .v-ev-bd { flex-shrink: 0; }
@@ -4475,6 +4484,7 @@
   .v-btop { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
   .v-btop .v-ttl { flex: 1; }
   .v-btop .v-when { font-size: 12.5px; }
+
 
 
 
