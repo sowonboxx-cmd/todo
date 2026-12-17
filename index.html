@@ -2495,13 +2495,17 @@
   .v-ev-meta svg:first-child { color: var(--ev-bar); }
   .v-ev-meta span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   .v-ev-meta i { font-style: normal; color: var(--v-faint); }
-  /* anniversaires : toujours en tête, pastille bleue pleine pour qu'ils ressortent */
-  .v-ev-bd { display: flex; align-items: center; gap: 9px; margin: 6px 0; padding: 7px 12px 7px 9px; border-radius: 10px; background: rgba(37,99,217,.10); font-size: 13px; font-weight: 500; color: var(--v-ink); }
-  .v-ev-bd .bdi { width: 24px; height: 24px; border-radius: 50%; background: #2563D9; display: grid; place-items: center; flex-shrink: 0; }
-  .v-ev-bd .bdi svg { width: 14px; height: 14px; color: #fff; }
+  /* anniversaires : toujours en tête, pastille ambre pleine pour qu'ils ressortent */
+  .v-ev-bd { display: flex; align-items: center; gap: 9px; margin: 6px 0; padding: 7px 12px 7px 9px; border-radius: 10px; background: rgba(255,179,64,.18); font-size: 13px; font-weight: 500; color: var(--v-ink); }
+  .v-ev-bd .bdi { width: 24px; height: 24px; border-radius: 50%; background: #FFB340; display: grid; place-items: center; flex-shrink: 0; }
+  .v-ev-bd .bdi svg { width: 14px; height: 14px; color: #5A3500; }
   .v-ev-bd span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .v-ev-bd b { font-weight: 700; }
   .v-ev-bd i { font-style: normal; color: var(--v-muted); font-weight: 500; }
+  html[data-theme="dark"] .v-ev-bd, html[data-theme="dark"] .tcal-bd { background: rgba(255,179,64,.22); }
+  html[data-theme="dark"] .tcal-bd svg { color: #FFC979; }
+  html[data-theme="dark"] body .v-ev-bd .bdi { background: #FFB340; }
+  html[data-theme="dark"] body .v-ev-bd .bdi svg { color: #5A3500; }
   /* Kanban : carte comme les tâches */
   .v-col-body .v-ev, .vm-col .v-ev { margin: 0; padding: 11px 12px 11px 16px; border-radius: 12px; gap: 10px; flex-shrink: 0; }
   .v-col-body .v-ev-bd, .vm-col .v-ev-bd, .vm-list .v-ev, .vm-list .v-ev-bd { flex-shrink: 0; }
@@ -2591,8 +2595,8 @@
   .tcal-tk.done { color: var(--v-faint); }
   .tcal-tk.done .tt { text-decoration: line-through; }
   .tcal-tk.done .tcal-c { background: var(--v-check); border-color: var(--v-check); }
-  .tcal-bd { font-size: 11px; color: var(--v-ink); gap: 5px; padding: 2px 5px; cursor: default; background: rgba(37,99,217,.10); border-radius: 6px; }
-  .tcal-bd svg { width: 11px; height: 11px; color: #2563D9; flex-shrink: 0; }
+  .tcal-bd { font-size: 11px; color: var(--v-ink); gap: 5px; padding: 2px 5px; cursor: default; background: rgba(255,179,64,.18); border-radius: 6px; }
+  .tcal-bd svg { width: 11px; height: 11px; color: #C77800; flex-shrink: 0; }
   .tcal-bd small { color: var(--v-faint); font-size: 10.5px; }
   .tcal-more { align-self: flex-start; border: none; background: none; padding: 2px 5px; font: 600 11px 'Inter', sans-serif; color: var(--v-faint); cursor: pointer; border-radius: 5px; flex-shrink: 0; }
   .tcal-more:hover { background: var(--v-soft); color: var(--v-ink); }
@@ -4540,6 +4544,8 @@
 
 
 
+
+
 /* === MODE SOMBRE (généré par tools/dark-apply.py, ne pas modifier à la main) === */
   html[data-theme="dark"], html[data-theme="dark"] #v2, html[data-theme="dark"] #v2m {
     color-scheme: dark;
@@ -4769,6 +4775,7 @@ html[data-theme="dark"] .v-icon-btn:hover { background: rgba(255,255,255,0.05); 
 html[data-theme="dark"] .v-col-body::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.16); }
 html[data-theme="dark"] .v-switch .trk { background: #3a3a3c; }
 html[data-theme="dark"] .vm-ibtn:active { background: rgba(255,255,255,0.05); }
+html[data-theme="dark"] .v-ev-bd .bdi svg { color: #ff9c0e; }
 html[data-theme="dark"] [data-task-sheet] .td-header-row [data-td-project-btn] { background: var(--td-btn-bg, #242426); }
 html[data-theme="dark"] [data-task-sheet] .td-header-row .td-more-btn { background: var(--td-btn-bg, #242426); }
 html[data-theme="dark"] [data-task-sheet] .td-tcat.empty { background: var(--td-btn-bg, #242426) !important; color: #d2d2d6 !important; }
