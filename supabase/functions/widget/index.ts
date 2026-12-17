@@ -26,14 +26,18 @@ Deno.serve(async (req) => {
   if (!k) return json({ error: 'clé inconnue' }, 401);
 
   const today = parisToday(), tomorrow = addDays(today, 1);
-  const [{ data: todos }, { data: pages }, { data: sources }, { data: bdays }] = await Promise.all([
+  const [{ data: todos }, { data: pages }, { data: sources }, { data: bdays }, { data: projects }] = await Promise.all([
     sb.from('todos').select('id,title,due_date,due_time,priority,repeat_rule,page_id,position').eq('is_archived', false).eq('is_done', false).is('parent_todo_id', null).lte('due_date', tomorrow),
-    sb.from('pages').select('id,page_type'),
+    sb.from('pages').select('id,page_type,title,project_id,is_archived'),
     sb.from('agenda_sources').select('name,url,color').eq('enabled', true),
     sb.from('birthdays').select('name,month,day,year'),
+    sb.from('projects').select('id,name'),
   ]);
+  const projName = new Map((projects || []).map((p: any) => [p.id, p.name]));
+  const pageWhere = new Map((pages || []).map((p: any) => [p.id, [projName.get(p.project_id), p.title].filter(Boolean).join(' › ')]));
+  const archived = new Set((pages || []).filter((p: any) => p.is_archived).map((p: any) => p.id));
   const docs = new Set((pages || []).filter((p: any) => p.page_type === 'doc').map((p: any) => p.id));
-  const list = (todos || []).filter((t: any) => !docs.has(t.page_id));
+  const list = (todos || []).filter((t: any) => !docs.has(t.page_id) && !archived.has(t.page_id));
   const daily = (t: any) => t.repeat_rule === 'Every day' || t.repeat_rule === 'Daily';
   const dayOf = (t: any) => (daily(t) ? today : t.due_date);
 
@@ -47,7 +51,7 @@ Deno.serve(async (req) => {
   const sortT = (a: any, b: any) => (PRIO[a.priority] ?? 3) - (PRIO[b.priority] ?? 3) || (a.due_time || '99').localeCompare(b.due_time || '99') || (a.position || 0) - (b.position || 0);
   const tasksFor = (d: string) => list.filter((t: any) => dayOf(t) === d).sort(sortT).map((t: any) => {
     const s = subs.get(t.id);
-    return { title: t.title, priority: t.priority || 'none', time: t.due_time ? String(t.due_time).slice(0, 5) : null, sub: s && s.all ? `${s.done}/${s.all}` : null };
+    return { title: t.title, priority: t.priority || 'none', time: t.due_time ? String(t.due_time).slice(0, 5) : null, sub: s && s.all ? `${s.done}/${s.all}` : null, where: pageWhere.get(t.page_id) || '' };
   });
 
   const events: any[] = [];
@@ -57,11 +61,15 @@ Deno.serve(async (req) => {
   }));
   events.sort((a, b) => (a.date + (a.start || '')).localeCompare(b.date + (b.start || '')));
   const bd = (d: string) => (bdays || []).filter((b: any) => b.month === +d.slice(5, 7) && b.day === +d.slice(8, 10)).map((b: any) => ({ name: b.name, age: b.year ? +d.slice(0, 4) - b.year : null }));
-  const late = list.filter((t: any) => !daily(t) && t.due_date && t.due_date < today).length;
+  const lateList = list.filter((t: any) => !daily(t) && t.due_date && t.due_date < today);
+  const late = lateList.length;
+  // tâches en retard : les plus récentes d'abord (40 au plus)
+  const overdue = lateList.sort((a: any, b: any) => b.due_date.localeCompare(a.due_date) || (PRIO[a.priority] ?? 3) - (PRIO[b.priority] ?? 3)).slice(0, 40)
+    .map((t: any) => ({ title: t.title, priority: t.priority || 'none', date: t.due_date, where: pageWhere.get(t.page_id) || '' }));
 
   return json({
     today: { date: today, events: events.filter(e => e.date === today), tasks: tasksFor(today), birthdays: bd(today) },
     tomorrow: { date: tomorrow, events: events.filter(e => e.date === tomorrow), tasks: tasksFor(tomorrow), birthdays: bd(tomorrow) },
-    late, at: new Date().toISOString(),
+    late, overdue, at: new Date().toISOString(),
   });
 });
