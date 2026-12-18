@@ -2809,7 +2809,8 @@
   /* ---------- mobile : écran figé, toucher réactif, bouton + flottant ---------- */
 
   /* ---------- Valise : checklist à part (page de type « pack ») : on coche, rien ne disparaît ---------- */
-  .pk { padding: 4px 2px 40px; }
+  .pk { padding: 4px 4px 40px; }
+  .pk:not(.pk-mob) { height: 100%; overflow-y: auto; box-sizing: border-box; }   /* ordi : la page défile dans le panneau */
   .pk-hd { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
   .pk-hd .pk-ic { width: 26px; height: 26px; color: #B4541A; flex-shrink: 0; }
   .pk-hd .pk-ic svg { width: 100%; height: 100%; display: block; }
@@ -2829,8 +2830,9 @@
   .pk-chips button.on { background: #1F1F1F; color: #FFFFFF; }
   .pk-chips .pk-hide { margin-left: auto; background: #FFFFFF; box-shadow: 0 0 0 1px #E8E6E0; color: #6B6B6B; }
   .pk-chips .pk-hide.on { background: #EEF3FE; color: #2F62C9; box-shadow: 0 0 0 1px #CFDCF8; }
-  .pk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
-  .pk-sec { background: #FFFFFF; border-radius: 14px; padding: 14px 16px 8px; }
+  .pk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; align-items: start; }   /* autant de colonnes que l'écran en permet */
+  .pk-sec { background: #FAF9F6; border-radius: 14px; padding: 14px 16px 8px; box-shadow: 0 0 0 1px #E8E6E0; }
+  html[data-theme="dark"] body .pk-sec { background: #232325; box-shadow: 0 0 0 1px #333336; }
   .pk-sh { display: flex; align-items: center; gap: 9px; padding-bottom: 10px; border-bottom: 1px solid #EFEEEA; margin-bottom: 4px; }
   .pk-dot { width: 9px; height: 9px; border-radius: 3px; flex-shrink: 0; }
   .pk-sn { font: 700 15px Inter, sans-serif; color: #1F1F1F; flex: 1; min-width: 0; }
@@ -4542,6 +4544,8 @@
   .v-btop { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
   .v-btop .v-ttl { flex: 1; }
   .v-btop .v-when { font-size: 12.5px; }
+
+
 
 
 
