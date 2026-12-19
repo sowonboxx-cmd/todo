@@ -981,6 +981,8 @@
   .pa-page-row button { border: none; background: transparent; color: var(--faint); cursor: pointer; font-size: 13px; padding: 4px 6px; flex-shrink: 0; }
   .pa-page-row button:hover { color: var(--ink); }
   .pa-page-row button:disabled { opacity: 0.3; cursor: default; }
+  .pa-page-row button.armed { background: #D2543B; color: #fff; border-radius: 8px; font-weight: 700; font-size: 12.5px; padding: 5px 10px; white-space: nowrap; }
+  .pa-page-row button.armed:hover { color: #fff; }
   .pa-delete-confirm-text { font-size: 13px; color: var(--ink); line-height: 1.6; margin-bottom: 18px; }
   .td-danger-row { display: flex; justify-content: space-between; align-items: center; margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line-soft); }
   .td-favorite-btn, .td-delete-btn { border: none; background: transparent; font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 700; cursor: pointer; padding: 6px 4px; }
@@ -4718,6 +4720,7 @@
   html[data-theme="dark"] body .tdd.st-today { --tc: #7FCB8E; --tb: rgba(111,194,135,.18); }
   html[data-theme="dark"] body .tdd.st-soon { --tc: #8DB2E2; --tb: rgba(110,155,212,.18); }
   html[data-theme="dark"] body .tdd { background: rgba(255,255,255,.05); }
+
 
 /* === MODE SOMBRE (généré par tools/dark-apply.py, ne pas modifier à la main) === */
   html[data-theme="dark"], html[data-theme="dark"] #v2, html[data-theme="dark"] #v2m {
@@ -10604,6 +10607,17 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
     list.querySelectorAll('[data-pa-page-delete]').forEach(btn => {
       btn.addEventListener('click', async () => {
         const pageId = btn.closest('.pa-page-row').dataset.pageId;
+        // sécurité : 1er appui = demande de confirmation, 2e appui (dans les 4 s) = suppression
+        if (!btn.classList.contains('armed')) {
+          const n = cachedTodos.filter(t => t.page_id === pageId && !t.is_archived).length;
+          btn.dataset.orig = btn.innerHTML;
+          btn.classList.add('armed');
+          btn.innerHTML = `Supprimer${n ? ` (${n} tâche${n > 1 ? 's' : ''})` : ''} ?`;
+          clearTimeout(btn._disarm);
+          btn._disarm = setTimeout(() => { btn.classList.remove('armed'); btn.innerHTML = btn.dataset.orig; }, 4000);
+          return;
+        }
+        clearTimeout(btn._disarm);
         await sb.from('pages').update({ is_archived: true, archived_at: new Date().toISOString() }).eq('id', pageId);
         const p = cachedPages.find(x => x.id === pageId);
         if (p) p.is_archived = true;
