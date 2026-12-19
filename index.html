@@ -3038,6 +3038,40 @@
     padding: 0; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
   }
   [data-addtask-sheet] .at-save-btn svg { width: 22px; height: 22px; }
+  /* fiche « Nouvelle tâche » (B) : pastilles projet / catégorie en haut, une seule barre en bas (date, priorité, outils, envoyer) */
+  [data-addtask-sheet] .at-head-b { gap: 8px; border-bottom: none; margin: 0 0 18px; padding: 4px 0 0; }
+  [data-addtask-sheet] .at-chip { display: inline-flex; align-items: center; gap: 8px; min-width: 0; max-width: 62%; height: 40px; padding: 0 14px; border: none; border-radius: 13px; background: #F3F3F0; color: #1f1f1f; font: 600 14px 'Inter', sans-serif; cursor: pointer; }
+  [data-addtask-sheet] .at-chip svg { width: 17px; height: 17px; flex-shrink: 0; }
+  [data-addtask-sheet] .at-chip span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  [data-addtask-sheet] .at-chip.ghost { color: #6b6b6b; flex-shrink: 0; max-width: 40%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  [data-addtask-sheet] .at-chip.ghost.set { color: var(--c-fg, #1f1f1f); background: var(--c-bg, #F3F3F0); }
+  [data-addtask-sheet] .at-chip:hover { background: #ECEBE6; }
+  [data-addtask-sheet] .at-chip .at-cat-dot { margin: 0; width: 9px; height: 9px; }
+  [data-addtask-sheet] .at-addsub { display: flex; align-items: center; gap: 12px; font-weight: 400; color: #A9A7A0; padding: 6px 0 10px 2px; }
+  [data-addtask-sheet] .at-addsub-box { width: 16px; height: 16px; border-radius: 5px; border: 1.6px solid #C9C7C0; box-sizing: border-box; flex-shrink: 0; }
+  [data-addtask-sheet] .at-bar { display: flex; align-items: center; gap: 6px; margin-top: 14px; padding-top: 14px; border-top: 1px solid #EFEEEA; }
+  [data-addtask-sheet] .at-datepill { display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 12px; min-width: 0; border: none; border-radius: 11px; background: #F3F3F0; color: #6b6b6b; font: 600 13.5px 'Inter', sans-serif; cursor: pointer; }
+  [data-addtask-sheet] .at-datepill.set { background: #EAF5EE; color: #2F9E5B; }
+  [data-addtask-sheet] .at-datepill svg { width: 16px; height: 16px; flex-shrink: 0; }
+  [data-addtask-sheet] .at-datepill span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; }
+  [data-addtask-sheet] .td-act.at-ico { width: 38px; padding: 0; justify-content: center; }
+  [data-addtask-sheet] .td-act.at-ico svg { width: 18px; height: 18px; color: #6b6b6b; }
+  [data-addtask-sheet] .at-bar .at-save-btn { margin-left: 4px; width: 42px; height: 42px; }
+  @media (max-width: 520px) {   /* téléphone : tout tient sur une ligne (la sous-tâche s'ajoute par la ligne du corps) */
+    [data-addtask-sheet] .at-bar { gap: 4px; }
+    [data-addtask-sheet] [data-at-sub-btn] { display: none; }
+    [data-addtask-sheet] .at-datepill { padding: 0 11px; }
+    [data-addtask-sheet] .at-datepill svg { display: none; }
+    [data-addtask-sheet] .at-datepill span { max-width: 96px; }
+    [data-addtask-sheet] .td-act.at-ico { width: 36px; }
+    [data-addtask-sheet] .td-prio button { width: 25px; }
+  }
+  html[data-theme="dark"] body [data-addtask-sheet] .at-head-b { border-bottom: none; }
+  html[data-theme="dark"] body [data-addtask-sheet] .at-chip, html[data-theme="dark"] body [data-addtask-sheet] .at-datepill { background: #242426; color: #E5E5EA; }
+  html[data-theme="dark"] body [data-addtask-sheet] .at-chip.ghost { color: #A1A1A6; }
+  html[data-theme="dark"] body [data-addtask-sheet] .at-chip.ghost.set { color: var(--c-fg, #E5E5EA); background: var(--c-bg, #242426); }
+  html[data-theme="dark"] body [data-addtask-sheet] .at-datepill.set { background: rgba(76,194,122,.16); color: #4cc27a; }
+  html[data-theme="dark"] body [data-addtask-sheet] .at-bar { border-top-color: #2A2A2C; }
   [data-addtask-sheet] .at-save-btn:active { transform: scale(.97); }
 
   /* ---------- options + panneau latéral des tâches ---------- */
@@ -4619,6 +4653,9 @@
 
 
 
+
+
+
 /* === MODE SOMBRE (généré par tools/dark-apply.py, ne pas modifier à la main) === */
   html[data-theme="dark"], html[data-theme="dark"] #v2, html[data-theme="dark"] #v2m {
     color-scheme: dark;
@@ -4927,6 +4964,15 @@ html[data-theme="dark"] [data-addtask-sheet] .at-act:hover { background: #242426
 html[data-theme="dark"] [data-addtask-sheet] .at-act.set { color: #f2f2f3; }
 html[data-theme="dark"] [data-addtask-sheet] .at-cat-dot { background: #3a3a3c; }
 html[data-theme="dark"] [data-addtask-sheet] .at-save-btn { background: #4cc27a; }
+html[data-theme="dark"] [data-addtask-sheet] .at-chip { background: #242426; color: #f2f2f3; }
+html[data-theme="dark"] [data-addtask-sheet] .at-chip.ghost { color: #d2d2d6; }
+html[data-theme="dark"] [data-addtask-sheet] .at-chip.ghost.set { color: var(--c-fg, #f2f2f3); background: var(--c-bg, #242426); }
+html[data-theme="dark"] [data-addtask-sheet] .at-chip:hover { background: #2c2c2e; }
+html[data-theme="dark"] [data-addtask-sheet] .at-addsub-box { border: 1.6px solid #2a2a2c; }
+html[data-theme="dark"] [data-addtask-sheet] .at-bar { border-top: 1px solid #2a2a2c; }
+html[data-theme="dark"] [data-addtask-sheet] .at-datepill { background: #242426; color: #d2d2d6; }
+html[data-theme="dark"] [data-addtask-sheet] .at-datepill.set { background: #242426; color: #4cc27a; }
+html[data-theme="dark"] [data-addtask-sheet] .td-act.at-ico svg { color: #d2d2d6; }
 html[data-theme="dark"] .v-opts { background: #1c1c1e; }
 html[data-theme="dark"] .v-opt.on { background: #000000; }
 html[data-theme="dark"] .v-radio { border: 2px solid #2a2a2c; }
@@ -6308,13 +6354,13 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
             <div class="sheet-handle"></div>
 
             <div class="sheet-view active" data-view="compose">
-              <div class="at-head">
-                <span class="at-head-chk" aria-hidden="true"></span>
-                <span class="at-head-sep" aria-hidden="true"></span>
-                <button type="button" class="at-head-date at-task-only" data-goto="date">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
-                  <span data-at-date-label>Ajouter une date</span>
+              <div class="at-head at-head-b">
+                <button type="button" class="at-chip" data-goto="project">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2.2h7a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></svg>
+                  <span class="at-cat-dot" data-at-cat-dot hidden></span>
+                  <span data-at-project-label>Catégorie</span>
                 </button>
+                <button type="button" class="at-chip ghost at-task-only" data-at-tcat aria-haspopup="menu">+ Catégorie</button>
                 <div class="sheet-title at-head-title" data-at-sheet-title hidden>Nouvelle tâche</div>
                 <button type="button" class="at-head-close" data-at-cancel aria-label="Fermer">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
@@ -6333,7 +6379,7 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
 
               <div class="td-subtasks-list at-task-only" data-at-subtasks-list></div>
               <input type="text" class="add-subtask-input at-task-only" data-at-subtask-input placeholder="Sous-tâche…" style="display:none;">
-              <button type="button" class="at-addsub at-task-only" data-at-add-subtask-btn>+ Ajouter une sous-tâche</button>
+              <button type="button" class="at-addsub at-task-only" data-at-add-subtask-btn><span class="at-addsub-box"></span>Ajouter une sous-tâche</button>
 
               <div class="td-sources-list at-task-only" data-at-sources-list></div>
               <div class="td-source-add-row at-task-only" data-at-source-add-row style="display:none;">
@@ -6342,30 +6388,25 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
                 <button type="button" class="td-source-confirm-btn" data-at-source-confirm>OK</button>
               </div>
 
-              <div class="at-actions">
-                <div class="at-act-row">
-                  <button type="button" class="at-act" data-goto="project">
-                    <span class="at-cat-dot" data-at-cat-dot></span>
-                    <span data-at-project-label>Catégorie</span>
-                  </button>
-                  <button type="button" class="at-act at-task-only" data-goto="flag" data-at-flag-btn>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4h11l-1.5 4L16 12H5"/></svg>
-                    <span data-at-flag-label>Priorité</span>
-                  </button>
+              <div class="at-bar">
+                <button type="button" class="at-datepill at-task-only" data-goto="date">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
+                  <span data-at-date-label>Ajouter une date</span>
+                </button>
+                <div class="td-prio at-task-only" role="group" aria-label="Priorité" data-at-prio>
+                  <button type="button" data-at-prio-v="high" aria-label="Priorité haute" title="Haute"><i style="background:var(--danger)"></i></button>
+                  <button type="button" data-at-prio-v="med" aria-label="Priorité moyenne" title="Moyenne"><i style="background:var(--accent-pvpp)"></i></button>
+                  <button type="button" data-at-prio-v="low" aria-label="Priorité basse" title="Basse"><i style="background:var(--accent-manga-blue)"></i></button>
+                  <button type="button" class="on" data-at-prio-v="none" aria-label="Aucune priorité" title="Aucune"><i style="background:#8b8b8b"></i></button>
                 </div>
-                <div class="at-act-row">
-                  <button type="button" class="at-act at-task-only" data-at-add-source-btn title="Lien">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg>
-                    <span>Lien</span>
-                  </button>
-                  <button type="button" class="at-act at-task-only" data-at-upload-btn title="Fichier">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg>
-                    <span>Fichier</span>
-                  </button>
-                  <button type="button" class="at-save-btn" data-at-save aria-label="Ajouter" title="Ajouter">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg>
-                  </button>
-                </div>
+                <button type="button" hidden data-goto="flag" data-at-flag-btn><span data-at-flag-label>Priorité</span></button>
+                <span class="td-act-sp"></span>
+                <button type="button" class="td-act at-ico at-task-only" data-at-sub-btn aria-label="Ajouter une sous-tâche" title="Sous-tâche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4.5" width="6" height="6" rx="1.6"/><path d="M14 7.5h6M4 17h6M14 17h6M17 14v6"/></svg></button>
+                <button type="button" class="td-act at-ico at-task-only" data-at-add-source-btn aria-label="Ajouter un lien" title="Lien"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg></button>
+                <button type="button" class="td-act at-ico at-task-only" data-at-upload-btn aria-label="Ajouter un fichier" title="Fichier"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg></button>
+                <button type="button" class="at-save-btn" data-at-save aria-label="Ajouter" title="Ajouter">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg>
+                </button>
               </div>
 
               <div class="at-error" data-at-error></div>
@@ -7254,6 +7295,7 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
     if (label) label.textContent = PRIORITY_LABEL[val] || 'Aucune';
     const gotoFlag = sheet.querySelector('[data-goto="flag"]');
     if (gotoFlag) gotoFlag.classList.toggle('set', val !== 'none');
+    sheet.querySelectorAll('[data-at-prio-v]').forEach(b => { const on = b.dataset.atPrioV === (val || 'none'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   }
   const FULL_DAY_NAMES = { Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday', Sun: 'Sunday' };
   const WEEK_ABBR = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']; // index = Date.getDay()
@@ -10797,6 +10839,7 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
     updateDueLabelFromCache(sheet);
     sheet.querySelector('[data-goto="flag"]').classList.remove('set');
     sheet.querySelector('[data-at-flag-label]').textContent = 'Priorité';
+    sheet.querySelectorAll('[data-at-prio-v]').forEach(b => b.classList.toggle('on', b.dataset.atPrioV === 'none'));
     sheet.querySelector('[data-at-project-label]').textContent = 'Catégorie';
     sheet.querySelector('[data-goto="project"]').classList.remove('set');
     sheet.querySelector('[data-at-error]').textContent = '';
@@ -10836,6 +10879,7 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
       }
     }
 
+    if (window.tcatPendingSync) window.tcatPendingSync(sheet);
     sheet.classList.add('open');
     backdrop.classList.add('open');
     setTimeout(() => sheet.querySelector('[data-at-title]')?.focus(), 250);
@@ -11221,6 +11265,16 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
       renderAtImages(sheet);
     });
 
+    sheet.querySelector('[data-at-prio]')?.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-at-prio-v]'); if (b) setAtPriority(sheet, b.dataset.atPrioV);
+    });
+    { const lbl = sheet.querySelector('[data-at-project-label]'); // projet changé : la catégorie choisie ne vaut que pour son projet
+      if (lbl && window.MutationObserver) new MutationObserver(() => window.tcatPendingSync && window.tcatPendingSync(sheet)).observe(lbl, { childList: true, characterData: true, subtree: true }); }
+    sheet.querySelector('[data-at-sub-btn]')?.addEventListener('click', () => sheet.querySelector('[data-at-add-subtask-btn]')?.click());
+    sheet.querySelector('[data-at-tcat]')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (window.openPendingCatMenu) window.openPendingCatMenu(e.currentTarget, sheet);
+    });
     sheet.querySelector('[data-at-add-subtask-btn]')?.addEventListener('click', () => {
       const input = sheet.querySelector('[data-at-subtask-input]');
       input.style.display = 'block';
@@ -12734,6 +12788,69 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
     });
   }
   window.openTaskCatMenu = openCatMenu;
+  // fiche « Nouvelle tâche » : même menu de catégorie, sur une tâche qui n'existe pas encore (gardé jusqu'à l'envoi)
+  function pendingProjId(sheet) {
+    const pg = sheet.dataset.pageId && cachedPages.find(x => x.id === sheet.dataset.pageId);
+    return pg ? pg.project_id : (sheet.dataset.pendingProjectId || null);
+  }
+  function tcatPendingSync(sheet) {
+    const btn = sheet.querySelector('[data-at-tcat]'); if (!btn) return;
+    const pid = pendingProjId(sheet);
+    let c = sheet.dataset.pendingCat ? TC.list.find(x => x.id === sheet.dataset.pendingCat) : null;
+    if (c && pid && c.project_id !== pid) { sheet.dataset.pendingCat = ''; c = null; }
+    btn.hidden = !!TC.missing;
+    btn.classList.toggle('set', !!c);
+    const k = c ? catColors(c) : null;
+    if (k) { btn.style.setProperty('--c-bg', k.bg); btn.style.setProperty('--c-fg', k.fg); } else { btn.style.removeProperty('--c-bg'); btn.style.removeProperty('--c-fg'); }
+    btn.textContent = c ? c.name : '+ Catégorie';
+  }
+  function openPendingCatMenu(anchor, sheet) {
+    const pid = pendingProjId(sheet);
+    if (!pid) { alertBubble('Choisissez d’abord le projet.'); return; }
+    if (TC.missing) { alertBubble('Lance d’abord migration_categories.sql dans Supabase.'); return; }
+    if (!TC.loaded && !TC.loading) tcLoad();
+    const cur = sheet.dataset.pendingCat || '';
+    const { m, close, place } = floatMenu(anchor, `
+      <input type="text" class="v-tcm-q" placeholder="Chercher ou créer…" aria-label="Chercher ou créer une catégorie" autocomplete="off">
+      <div class="v-tcm-list"></div>
+      <div class="v-tcm-sep"></div>
+      <button type="button" data-c="" class="v-tcm-none"><span>Aucune catégorie</span>${!cur ? I.check : ''}</button>
+      <button type="button" data-c="+" class="v-tcm-new"><span>+ Nouvelle catégorie</span></button>`, 'v-tcmenu');
+    const q = m.querySelector('.v-tcm-q');
+    const draw = () => {
+      const s = q.value.trim().toLowerCase();
+      const list = catsOf(pid).filter(c => !s || c.name.toLowerCase().includes(s));
+      m.querySelector('.v-tcm-list').innerHTML = list.map(c => `<div class="v-tcm-row"><button type="button" role="menuitemradio" aria-checked="${cur === c.id}" data-c="${c.id}"><span class="v-tcm-dot" style="background:${catColors(c).dot}"></span><span class="v-tcm-name">${esc(c.name)}</span>${cur === c.id ? I.check : ''}</button></div>`).join('')
+        || (s ? '' : '<div class="v-tcm-empty">Aucune catégorie dans ce projet.</div>');
+      m.querySelector('.v-tcm-new span').textContent = s ? `+ Créer « ${q.value.trim()} »` : '+ Nouvelle catégorie';
+      place();
+    };
+    draw();
+    q.addEventListener('input', draw);
+    q.addEventListener('keydown', (ev) => {
+      if (ev.key !== 'Enter') return;
+      ev.preventDefault(); ev.stopPropagation();
+      const first = m.querySelector('.v-tcm-list [data-c]');
+      (first || m.querySelector('.v-tcm-new')).click();
+    });
+    setTimeout(() => { if (!isMobile()) q.focus(); }, 0);
+    m.addEventListener('click', async (ev) => {
+      const b = ev.target.closest('[data-c]'); if (!b) return;
+      let cid = b.dataset.c;
+      if (cid === '+') {
+        const name = q.value.trim();
+        if (!name) { q.focus(); q.placeholder = 'Nom de la nouvelle catégorie…'; return; }
+        close();
+        const c = await createCat(pid, name);
+        if (!c) return;
+        cid = c.id;
+      } else close();
+      sheet.dataset.pendingCat = cid || '';
+      tcatPendingSync(sheet);
+    });
+  }
+  window.openPendingCatMenu = openPendingCatMenu;
+  window.tcatPendingSync = tcatPendingSync;
   window.tcLoad = tcLoad;
   window.tcatSheetSync = tcatSheetSync;
   // à la création depuis « + Ajouter » d'un groupe : catégorie gardée seulement si la page choisie est dans le même projet
