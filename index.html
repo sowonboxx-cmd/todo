@@ -1426,6 +1426,23 @@
   .dp-hg-x { border: none; background: none; padding: 0; font: 500 12.5px 'Inter', sans-serif; letter-spacing: 0; text-transform: none; color: #8b8a85; cursor: pointer; }
   .dp-hg-x:hover { color: #C8342B; }
   .dp-hg-h { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+  .dp-dur { margin: 6px 0 8px; }
+  .dp-dur[hidden] { display: none !important; }
+  .dp-chip[data-dur-toggle].open { box-shadow: inset 0 0 0 1.5px #2F62C9; }
+  .dur-empty { font-size: 13px; color: #8b8a85; padding: 8px 2px; }
+  .dur-tiles { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .dur-tile { flex: 1; background: #F3F2EE; border-radius: 13px; padding: 10px 12px; display: flex; flex-direction: column; gap: 1px; }
+  .dur-tile small { font-size: 12px; color: #8b8a85; }
+  .dur-tile b { font: 700 24px 'Inter', sans-serif; font-variant-numeric: tabular-nums; color: #1f1f1f; }
+  .dur-tile.on { box-shadow: inset 0 0 0 2px #2F62C9; }
+  .dur-mid { display: flex; flex-direction: column; align-items: center; gap: 4px; flex-shrink: 0; }
+  .dur-mid em { font: 700 12.5px 'Inter', sans-serif; font-style: normal; color: #2F62C9; background: rgba(47,98,201,.12); padding: 4px 8px; border-radius: 8px; white-space: nowrap; }
+  .dur-mid i { width: 26px; height: 2px; border-radius: 1px; background: #2F62C9; }
+  .dur-quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 4px; }
+  .dur-quick button, .dp-dur .dur-h button, .dp-dur .dur-m button { height: 36px; border: none; border-radius: 10px; background: #F3F2EE; color: #3a3935; font: 600 13.5px 'Inter', sans-serif; font-variant-numeric: tabular-nums; cursor: pointer; }
+  .dur-quick button.on, .dp-dur .dur-h button.on, .dp-dur .dur-m button.on { background: #2F62C9; color: #fff; }
+  .dp-dur .dur-h button.in { background: rgba(47,98,201,.14); color: #2F62C9; }
+  .dp-dur .dur-h button.past { color: #bdbbb5; }
   .dp-hg-m { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
   .dp-hg button[data-hg-h], .dp-hg button[data-hg-m] { height: 36px; border: none; border-radius: 10px; background: #F3F2EE; color: #3a3935; font: 600 14px 'Inter', sans-serif; font-variant-numeric: tabular-nums; cursor: pointer; transition: background .12s; }
   .dp-hg button[data-hg-h]:hover, .dp-hg button[data-hg-m]:hover { background: #EAE9E4; }
@@ -4788,6 +4805,15 @@
   html[data-theme="dark"] body .vm-tl { --tl-dot0: #8E8E93; }
 
 
+
+  html[data-theme="dark"] body .dur-tile, html[data-theme="dark"] body .dur-quick button, html[data-theme="dark"] body .dp-dur .dur-h button, html[data-theme="dark"] body .dp-dur .dur-m button { background: #2C2C2E; color: #E6E6E8; }
+  html[data-theme="dark"] body .dur-tile b { color: #F2F2F3; }
+  html[data-theme="dark"] body .dur-tile.on, html[data-theme="dark"] body .dp-chip[data-dur-toggle].open { box-shadow: inset 0 0 0 2px #6E9BD4; }
+  html[data-theme="dark"] body .dur-mid em { color: #8DB2E2; background: rgba(110,155,212,.2); }
+  html[data-theme="dark"] body .dur-mid i { background: #6E9BD4; }
+  html[data-theme="dark"] body .dur-quick button.on, html[data-theme="dark"] body .dp-dur .dur-h button.on, html[data-theme="dark"] body .dp-dur .dur-m button.on { background: #6E9BD4; color: #fff; }
+  html[data-theme="dark"] body .dp-dur .dur-h button.in { background: rgba(110,155,212,.22); color: #8DB2E2; }
+  html[data-theme="dark"] body .dp-dur .dur-h button.past { color: #5a5a5e; }
 /* === MODE SOMBRE (généré par tools/dark-apply.py, ne pas modifier à la main) === */
   html[data-theme="dark"], html[data-theme="dark"] #v2, html[data-theme="dark"] #v2m {
     color-scheme: dark;
@@ -4917,6 +4943,11 @@ html[data-theme="dark"] .dp-quick .dp-q-clear:hover { background: #2c2c2e; color
 html[data-theme="dark"] .dp-hg-lb { color: #9a9aa0; }
 html[data-theme="dark"] .dp-hg-x { color: #9a9aa0; }
 html[data-theme="dark"] .dp-hg-x:hover { color: #ff6b5e; }
+html[data-theme="dark"] .dur-empty { color: #9a9aa0; }
+html[data-theme="dark"] .dur-tile { background: #242426; }
+html[data-theme="dark"] .dur-tile small { color: #9a9aa0; }
+html[data-theme="dark"] .dur-tile b { color: #f2f2f3; }
+html[data-theme="dark"] .dur-quick button, html[data-theme="dark"] .dp-dur .dur-h button, html[data-theme="dark"] .dp-dur .dur-m button { background: #242426; color: #d2d2d6; }
 html[data-theme="dark"] .dp-hg button[data-hg-h], html[data-theme="dark"] .dp-hg button[data-hg-m] { background: #242426; color: #d2d2d6; }
 html[data-theme="dark"] .dp-hg button[data-hg-h]:hover, html[data-theme="dark"] .dp-hg button[data-hg-m]:hover { background: #2c2c2e; }
 html[data-theme="dark"] .dp-hg button.past { background: #242426; }
@@ -6244,10 +6275,12 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
               <div class="cal-grid" data-cal-grid></div>
               <div class="dp-chips">
                 <div class="dp-chip" data-time-toggle role="button" tabindex="0"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span class="dp-ph">Heure</span><span class="dd-val" data-td-time-val>Aucune</span><span class="dd-time-x" data-time-x role="button" aria-label="Retirer l'heure" hidden>×</span></div>
+                <div class="dp-chip" data-dur-toggle role="button" tabindex="0"><svg viewBox="0 0 24 24"><path d="M6.5 3h11M6.5 21h11M7.5 3c0 5 9 5.5 9 9s-9 4-9 9M16.5 3c0 5-9 5.5-9 9"/></svg><span class="dp-ph">Durée</span><span class="dd-val" data-td-dur-val>Aucune</span></div>
                 <div class="dp-chip" data-goto="reminder" role="button" tabindex="0"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><span class="dp-ph">Rappel</span><span class="dd-val" data-td-reminder-val>None</span></div>
                 <div class="dp-chip" data-goto="repeat" role="button" tabindex="0"><svg viewBox="0 0 24 24"><path d="M17 3.5l3 3-3 3"/><path d="M4 11.5v-1a4 4 0 0 1 4-4h12"/><path d="M7 20.5l-3-3 3-3"/><path d="M20 12.5v1a4 4 0 0 1-4 4H4"/></svg><span class="dp-ph">Répéter</span><span class="dd-val" data-td-repeat-val>None</span></div>
               </div>
               <div class="dp-hg" data-dp-hg></div>
+              <div class="dp-dur" data-dp-dur hidden></div>
               <div class="time-wheel" data-time-wheel hidden>
                 <div class="tw-band" aria-hidden="true"></div>
                 <div class="tw-col" data-tw-h role="listbox" aria-label="Heures"></div>
@@ -6641,10 +6674,12 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
               <div class="cal-grid" data-cal-grid></div>
               <div class="dp-chips">
                 <div class="dp-chip" data-time-toggle role="button" tabindex="0"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span class="dp-ph">Heure</span><span class="dd-val" data-td-time-val>Aucune</span><span class="dd-time-x" data-time-x role="button" aria-label="Retirer l'heure" hidden>×</span></div>
+                <div class="dp-chip" data-dur-toggle role="button" tabindex="0"><svg viewBox="0 0 24 24"><path d="M6.5 3h11M6.5 21h11M7.5 3c0 5 9 5.5 9 9s-9 4-9 9M16.5 3c0 5-9 5.5-9 9"/></svg><span class="dp-ph">Durée</span><span class="dd-val" data-td-dur-val>Aucune</span></div>
                 <div class="dp-chip" data-goto="reminder" role="button" tabindex="0"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><span class="dp-ph">Rappel</span><span class="dd-val" data-td-reminder-val>None</span></div>
                 <div class="dp-chip" data-goto="repeat" role="button" tabindex="0"><svg viewBox="0 0 24 24"><path d="M17 3.5l3 3-3 3"/><path d="M4 11.5v-1a4 4 0 0 1 4-4h12"/><path d="M7 20.5l-3-3 3-3"/><path d="M20 12.5v1a4 4 0 0 1-4 4H4"/></svg><span class="dp-ph">Répéter</span><span class="dd-val" data-td-repeat-val>None</span></div>
               </div>
               <div class="dp-hg" data-dp-hg></div>
+              <div class="dp-dur" data-dp-dur hidden></div>
               <div class="time-wheel" data-time-wheel hidden>
                 <div class="tw-band" aria-hidden="true"></div>
                 <div class="tw-col" data-tw-h role="listbox" aria-label="Heures"></div>
@@ -7974,9 +8009,15 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
     return getRecord(sheet.dataset.recordKind, sheet.dataset.recordId)?.due_time || '';
   }
   async function applyDuePatch(sheet, patch) {
+    if ('due_time' in patch && !('due_end_time' in patch)) {
+      const end = currentDueEnd(sheet), st = currentDueTime(sheet);
+      if (!patch.due_time) { if (end) patch.due_end_time = null; }
+      else if (end && st) patch.due_end_time = hmAdd(patch.due_time, hmMin(end) - hmMin(st));
+    }
     if (isNewTaskSheet(sheet)) {
       if ('due_date' in patch) sheet.dataset.pendingDueDate = patch.due_date || '';
       if ('due_time' in patch) sheet.dataset.pendingDueTime = patch.due_time || '';
+      if ('due_end_time' in patch) sheet.dataset.pendingDueEnd = patch.due_end_time || '';
     } else {
       await saveRecordField(sheet, patch);
     }
@@ -8045,7 +8086,74 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
       ch.classList.toggle('on', !/^(none|aucune?|jamais|)$/i.test(v.textContent.trim()));
     });
     hgRender(sheet);
+    durSync(sheet);
   }
+  // ---- Durée : heure de fin (due_end_time). Tuiles « Commence / Termine », durées rapides, grille pour l'heure de fin ----
+  const hmMin = v => { const [h, m] = String(v).slice(0, 5).split(':').map(Number); return h * 60 + (m || 0); };
+  const hmAdd = (v, d) => { let x = Math.max(0, Math.min(23 * 60 + 59, hmMin(v) + d)); return `${String(Math.floor(x / 60)).padStart(2, '0')}:${String(x % 60).padStart(2, '0')}`; };
+  function durLabel(a, b) { const d = hmMin(b) - hmMin(a); if (d <= 0) return ''; const h = Math.floor(d / 60), m = d % 60; return h ? `${h} h${m ? ' ' + String(m).padStart(2, '0') : ''}` : `${m} min`; }
+  function currentDueEnd(sheet) {
+    if (isNewTaskSheet(sheet)) return sheet.dataset.pendingDueEnd || '';
+    return getRecord(sheet.dataset.recordKind, sheet.dataset.recordId)?.due_end_time || '';
+  }
+  function durSync(sheet) {
+    const v = sheet.querySelector('[data-td-dur-val]');
+    const st = (currentDueTime(sheet) || '').slice(0, 5), en = (currentDueEnd(sheet) || '').slice(0, 5);
+    const nv = st && en ? durLabel(st, en) || 'Aucune' : 'Aucune';
+    if (v && v.textContent !== nv) v.textContent = nv;
+    const box = sheet.querySelector('[data-dp-dur]');
+    if (box && !box.hidden) durRender(sheet);
+  }
+  function durRender(sheet) {
+    const box = sheet.querySelector('[data-dp-dur]'); if (!box) return;
+    const st = (currentDueTime(sheet) || '').slice(0, 5), en = (currentDueEnd(sheet) || '').slice(0, 5);
+    if (!st) { box.innerHTML = '<div class="dur-empty">Choisissez d’abord une heure de début.</div>'; return; }
+    const d = en ? hmMin(en) - hmMin(st) : 0;
+    const sh = hmMin(st), eh = en ? parseInt(en, 10) : -1, em = en ? parseInt(en.slice(3), 10) : -1;
+    let hs = '';
+    for (let h = 7; h <= 23; h++) {
+      const inR = en && h * 60 >= Math.floor(sh / 60) * 60 && h < eh;
+      hs += `<button type="button" class="${h === eh ? 'on' : inR ? 'in' : ''}${h * 60 + 45 <= sh ? ' past' : ''}" data-dur-h="${h}">${h} h</button>`;
+    }
+    box.innerHTML = `<div class="dur-tiles"><div class="dur-tile"><small>Commence</small><b>${st}</b></div>
+        <div class="dur-mid"><em>${en ? durLabel(st, en) : '—'}</em><i></i></div>
+        <div class="dur-tile on"><small>Termine</small><b>${en || '—'}</b></div></div>
+      <div class="dur-quick">${[[30, '30 min'], [60, '1 h'], [90, '1 h 30'], [120, '2 h']].map(([m, l]) => `<button type="button" class="${d === m ? 'on' : ''}" data-dur-q="${m}">${l}</button>`).join('')}</div>
+      <div class="dp-hg-lb"><span>Heure de fin</span>${en ? '<button type="button" class="dp-hg-x" data-dur-x>Sans durée</button>' : ''}</div>
+      <div class="dp-hg-h dur-h">${hs}</div>
+      <div class="dp-hg-lb"><span>Minutes</span></div>
+      <div class="dp-hg-m dur-m">${[0, 15, 30, 45].map(m => `<button type="button" class="${m === em ? 'on' : ''}" data-dur-m="${m}">${String(m).padStart(2, '0')}</button>`).join('')}</div>`;
+  }
+  async function durSet(sheet, end) {
+    await applyDuePatch(sheet, { due_end_time: end });
+    durSync(sheet); durRender(sheet); dpSync(sheet);
+  }
+  document.addEventListener('click', async ev => {
+    const tog = ev.target.closest('[data-dur-toggle]');
+    const b = tog || ev.target.closest('[data-dur-q], [data-dur-h], [data-dur-m], [data-dur-x]'); if (!b) return;
+    const sheet = b.closest('[data-task-sheet], [data-addtask-sheet], .quick-popover'); if (!sheet) return;
+    ev.stopPropagation();
+    const box = sheet.querySelector('[data-dp-dur]'); if (!box) return;
+    if (tog) {
+      if (!box.hidden) { box.hidden = true; tog.classList.remove('open'); return; }
+      box.hidden = false; tog.classList.add('open');
+      if (typeof twClose === 'function') twClose(sheet);
+      let st = (currentDueTime(sheet) || '').slice(0, 5);
+      if (!st) { st = `${String(Math.min(22, new Date().getHours() + 1)).padStart(2, '0')}:00`; const patch = { due_time: st }; if (!currentDueDate(sheet)) { patch.due_date = sheet.dataset.pendingDate || todayISO(); sheet.dataset.pendingDate = patch.due_date; } await applyDuePatch(sheet, patch); updateDueLabelFromCache(sheet); }
+      if (!currentDueEnd(sheet)) await applyDuePatch(sheet, { due_end_time: hmAdd(st, 60) }); // 1 h par défaut
+      durSync(sheet); durRender(sheet); dpSync(sheet);
+      return;
+    }
+    const st = (currentDueTime(sheet) || '').slice(0, 5); if (!st) return;
+    const en = (currentDueEnd(sheet) || '').slice(0, 5);
+    const p2 = n => String(n).padStart(2, '0');
+    if (b.dataset.durX !== undefined) return durSet(sheet, null);
+    if (b.dataset.durQ) return durSet(sheet, hmAdd(st, +b.dataset.durQ));
+    if (b.dataset.durH) { let m = en ? parseInt(en.slice(3), 10) : 0; let v = `${p2(+b.dataset.durH)}:${p2(m)}`; if (hmMin(v) <= hmMin(st)) v = hmAdd(st, 30); return durSet(sheet, v); }
+    const h = en ? parseInt(en, 10) : parseInt(st, 10) + 1;
+    let v = `${p2(h)}:${p2(+b.dataset.durM)}`; if (hmMin(v) <= hmMin(st)) v = hmAdd(st, 30);
+    durSet(sheet, v);
+  }, true);
   // ---- desktop : grille Heure / Minutes (comme sur FuryoGang) à la place de la roue ----
   function hgRender(sheet) {
     const box = sheet.querySelector('[data-dp-hg]'); if (!box) return;
@@ -8322,6 +8430,7 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
   function openDateView(sheet) {
     wireTimeWheel(sheet);
     twClose(sheet);
+    { const db = sheet.querySelector('[data-dp-dur]'); if (db) db.hidden = true; sheet.querySelector('[data-dur-toggle]')?.classList.remove('open'); }
     const dueDate = currentDueDate(sheet);
     const base = dueDate ? new Date(dueDate + 'T00:00:00') : new Date();
     sheet.dataset.calYear = base.getFullYear();
@@ -11080,6 +11189,7 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
     sheet.querySelector('[data-at-desc]').value = '';
     sheet.dataset.pendingDueDate = '';
     sheet.dataset.pendingDueTime = '';
+    sheet.dataset.pendingDueEnd = '';
     sheet.querySelector('[data-at-date-label]').textContent = 'Ajouter une date';
     sheet.querySelector('[data-goto="date"]').classList.remove('set');
     sheet.dataset.pendingDueDate = presetDueDate || todayISO();
@@ -11687,6 +11797,7 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
           notes: desc || null,
           due_date: dateVal,
           due_time: timeVal,
+          due_end_time: timeVal ? sheet.dataset.pendingDueEnd || null : null,
           priority,
           images,
           sources,
@@ -12781,7 +12892,7 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
     arr.sort((a, b) => (a.is_done ? 1 : 0) - (b.is_done ? 1 : 0));
     return arr;
   }
-  const time = t => (t.due_time ? t.due_time.slice(0, 5) : '');
+  const time = t => (t.due_time ? t.due_time.slice(0, 5) + (t.due_end_time ? '–' + t.due_end_time.slice(0, 5) : '') : '');
   // dates naturelles : sur ordi Avant-hier … Après-demain, sur téléphone seulement « Today »
   const REL_DAY = { '-2': 'Avant‑hier', '-1': 'Hier', '0': 'Aujourd’hui', '1': 'Demain', '2': 'Après‑demain' };
   const relDay = iso => { const n = daysFromToday(iso); return isMobile() ? (n === 0 ? 'Today' : '') : (REL_DAY[n] || ''); };
@@ -14247,11 +14358,12 @@ ${opts}</select>${I.down}</span>`;
     const w = whenFor(t, col);
     const late = !t.is_done && bucket(t) === 'o';
     const tm = t.due_time ? t.due_time.slice(0, 5) : late && w.txt ? w.txt : '';
+    const durTxt = t.due_time && t.due_end_time ? durLabel(t.due_time, t.due_end_time) : '';
     const dot = PRIO_COL[t.priority] || 'var(--tl-dot0)';
     return `<div class="tl-row${t.is_done ? ' is-done' : ''}" data-v-open="${t.id}">
-      <span class="tl-tm${tm ? '' : ' dash'}${late ? ' late' : ''}">${tm ? esc(tm) : '—'}</span><span class="tl-dot" style="--c:${dot}"></span>
+      <span class="tl-tm${tm ? '' : ' dash'}${late ? ' late' : ''}">${tm ? esc(tm) : '—'}${t.due_time && t.due_end_time ? `<small>${t.due_end_time.slice(0, 5)}</small>` : ''}</span><span class="tl-dot" style="--c:${dot}"></span>
       <div class="tl-bd"><span class="tl-ttl">${esc(t.title)}</span>
-        <div class="tl-crumb"><span class="dot" style="background:${c.dot}"></span><span class="tx">${esc(crumbText(t))}</span>${repIcon(t)}</div>${subRow(t)}</div>
+        <div class="tl-crumb"><span class="dot" style="background:${c.dot}"></span><span class="tx">${esc(crumbText(t))}${durTxt ? ' · ' + durTxt : ''}</span>${repIcon(t)}</div>${subRow(t)}</div>
       ${chk(t)}</div>`;
   }
   function tlEv(it) {
