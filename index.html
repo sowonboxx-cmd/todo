@@ -16912,7 +16912,8 @@ ${opts}</select>${I.down}</span>`;
   };
   const LB_TABS = [['col', 'Collection'], ['read', 'À lire'], ['buy', 'À acheter'], ['out', 'Sorties']]; // « Prépublication » retirée : suivie dans les tâches
   const LB_KINDS = [['manga', 'Manga'], ['bd', 'BD'], ['comics', 'Comics'], ['magazine', 'Magazines'], ['livre', 'Livres']];
-  const LB_TOPS = [['indispensable', 'Indispensable'], ['prefere', 'Préféré'], ['abandon', 'Abandonnée']]; // abandonnée : commencée, pas aimée, on ne lit pas la suite
+  const LB_TOPS = [['indispensable', 'Indispensable'], ['prefere', 'Préféré'], ['abandon', 'Abandonnée']];
+  const LB_TOPF = [...LB_TOPS, ['nocover', 'Couverture manquante']]; // filtre seulement : séries dont un tome possédé n'a pas de couverture // abandonnée : commencée, pas aimée, on ne lit pas la suite
   const LBI = {
     filter: svg('<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>'),
     book: svg('<path d="M5 4.5h10a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h10"/>'),
@@ -17067,7 +17068,7 @@ ${opts}</select>${I.down}</span>`;
     const q = lbNorm(LB.q);
     let list = LB.series.filter(s => (LB.kind === 'all' || (s.kind || 'manga') === LB.kind)
       && (LB.fmt === 'all' || lbHas(s.format, LB.fmt) || lbVolsOf(s.id).some(v => v.owned && lbHas(v.format || s.format, LB.fmt)))
-      && (!LB.topf || s.top === LB.topf)
+      && (!LB.topf || (LB.topf === 'nocover' ? lbVolsOf(s.id).some(v => v.owned && !v.cover_url) : s.top === LB.topf))
       && (!q || lbNorm(`${s.title} ${s.title_original || ''} ${s.authors || ''} ${s.artist || ''} ${s.publisher || ''}`).includes(q)));
     if (LB.sort === 'recent') list.sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')));
     else if (LB.sort === 'note') list.sort((a, b) => (b.rating || 0) - (a.rating || 0) || a.title.localeCompare(b.title, 'fr'));
@@ -17089,7 +17090,7 @@ ${opts}</select>${I.down}</span>`;
     const list = LB.vols.filter(v => {
       if (!v.owned) return false;
       const s = lbSer(v.series_id); if (!s) return false;
-      return (LB.kind === 'all' || (s.kind || 'manga') === LB.kind) && (LB.fmt === 'all' || lbHas(v.format || s.format, LB.fmt)) && (!LB.topf || s.top === LB.topf)
+      return (LB.kind === 'all' || (s.kind || 'manga') === LB.kind) && (LB.fmt === 'all' || lbHas(v.format || s.format, LB.fmt)) && (!LB.topf || (LB.topf === 'nocover' ? !v.cover_url : s.top === LB.topf))
         && (!q || lbNorm(`${s.title} ${s.title_original || ''} ${s.authors || ''} ${s.artist || ''} ${s.publisher || ''}`).includes(q));
     });
     const byTitle = (a, b) => lbSer(a.series_id).title.localeCompare(lbSer(b.series_id).title, 'fr', { sensitivity: 'base' }) || (+a.number - +b.number);
@@ -17343,7 +17344,7 @@ ${opts}</select>${I.down}</span>`;
       <h3>Filtres</h3>
       <div class="vm-field"><span>Type</span>${row('data-lb-kind', kinds, LB.kind || 'all')}</div>
       <div class="vm-field"><span>Format</span>${row('data-lb-fmt', [['all', 'Tous'], ['paper', 'Papier', LBI.book], ['digital', 'Digital', LBI.tablet]], LB.fmt || 'all')}</div>
-      <div class="vm-field"><span>Tops</span>${row('data-lb-topf', [['', 'Toutes les séries'], ...LB_TOPS], LB.topf || '')}</div>
+      <div class="vm-field"><span>Tops</span>${row('data-lb-topf', [['', 'Toutes les séries'], ...LB_TOPF], LB.topf || '')}</div>
       <div class="vm-field"><span>Trier par</span>${row('data-lb-sortk', LB_SORTS[tm ? 'tomes' : 'series'], cur)}</div>
       <div class="vm-sheet-actions"><button type="button" data-lb-freset>Réinitialiser</button><button type="button" class="main" data-vm-sheet-close>OK</button></div>`;
   }
@@ -17366,7 +17367,7 @@ ${opts}</select>${I.down}</span>`;
       ${mobile ? '' : `<div class="lb-tools">
         <div class="v-seg">${kinds.map(([k, l]) => `<button type="button" class="${LB.kind === k ? 'on' : ''}" data-lb-kind="${k}">${l} <small>${kCount(k)}</small></button>`).join('')}</div>
         <div class="v-seg">${[['all', 'Tous formats', ''], ['paper', 'Papier', LBI.book], ['digital', 'Digital', LBI.tablet]].map(([k, l, ic]) => `<button type="button" class="${LB.fmt === k ? 'on' : ''}" data-lb-fmt="${k}">${ic}${l}</button>`).join('')}</div>
-        <button type="button" class="v-tool${LB.topf ? ' on' : ''}" data-lb-topsmenu>${LB.topf ? LB_TOPS.find(t => t[0] === LB.topf)[1] : 'Tops'}${I.down}</button>
+        <button type="button" class="v-tool${LB.topf ? ' on' : ''}" data-lb-topsmenu>${LB.topf ? LB_TOPF.find(t => t[0] === LB.topf)[1] : 'Tops'}${I.down}</button>
         <button type="button" class="v-tool" data-lb-sortmenu>${lbSortLabel()}${I.down}</button>
       </div>`}
       <div class="lb-tools lb-modebar">
@@ -18297,7 +18298,7 @@ ${opts}</select>${I.down}</span>`;
     if ((el = d('[data-lb-sortk]'))) { const k = el.dataset.lbSortk; if (LB.mode === 'tomes') { LB.tsort = k; LS.set('lb_tsort', k); } else { LB.sort = k; LS.set('lb_sort', k); } v2Render(); lbFilterSheet(); return; }
     if (d('[data-lb-freset]')) { LB.kind = 'all'; LB.fmt = 'all'; LB.topf = ''; LS.set('lb_kind', 'all'); LS.set('lb_fmt', 'all'); v2Render(); lbFilterSheet(); return; }
     if ((el = d('[data-lb-topsmenu]'))) {
-      const { m, close } = floatMenu(el, [['', 'Toutes les séries'], ...LB_TOPS].map(([k, l]) => `<button type="button" data-k="${k}"><span>${l}</span>${LB.topf === k ? I.check : ''}</button>`).join(''));
+      const { m, close } = floatMenu(el, [['', 'Toutes les séries'], ...LB_TOPF].map(([k, l]) => `<button type="button" data-k="${k}"><span>${l}</span>${LB.topf === k ? I.check : ''}</button>`).join(''));
       m.addEventListener('click', ev => { const b = ev.target.closest('[data-k]'); if (!b) return; close(); LB.topf = b.dataset.k; v2Render(); }); return;
     }
     if ((el = d('[data-lb-sortmenu]'))) {
