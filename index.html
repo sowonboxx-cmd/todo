@@ -10745,6 +10745,13 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
     list.querySelectorAll('[data-doca-subfolder-delete]').forEach(btn => {
       btn.addEventListener('click', async () => {
         const subId = btn.closest('.pa-page-row').dataset.subfolderId;
+        if (!btn.classList.contains('armed')) {
+          btn.dataset.orig = btn.innerHTML; btn.classList.add('armed'); btn.innerHTML = 'Supprimer ?';
+          clearTimeout(btn._disarm);
+          btn._disarm = setTimeout(() => { btn.classList.remove('armed'); btn.innerHTML = btn.dataset.orig; }, 4000);
+          return;
+        }
+        clearTimeout(btn._disarm);
         await archiveDocFolderCascade(subId);
         renderDocaSubfolders(sheet, folderId);
       });
