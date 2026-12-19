@@ -14394,6 +14394,11 @@ ${opts}</select>${I.down}</span>`;
       V.loaded = true;
       root.classList.remove('v-loading');
       mroot.classList.remove('v-loading');
+      // ordinateur : Cuisine et Bibliothèque se chargent en fond, pour que leurs compteurs du menu soient là tout de suite
+      if (!mobile) setTimeout(() => {
+        if (typeof CZ !== 'undefined' && !CZ.loaded && !CZ.loading) czLoad();
+        if (typeof LB !== 'undefined' && !LB.loaded && !LB.loading) lbLoad();
+      }, 800);
     }
   }
   window.v2Render = v2Render;
