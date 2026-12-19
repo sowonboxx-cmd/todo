@@ -1045,6 +1045,33 @@
   .segmented button { border: none; background: transparent; padding: 6px 14px; border-radius: 999px; font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 700; color: var(--muted); cursor: pointer; }
   .segmented button.active { background: var(--accent-due); color: #fff; }
 
+  /* fiche tâche : bloc date (grand chiffre + tag d'état) */
+  .tdd { --tc: #8E8E93; --tb: rgba(0,0,0,.06); gap: 14px !important; background: rgba(127,127,127,.09); border-radius: 16px; padding: 11px 14px; margin-bottom: 18px !important; cursor: pointer; }
+  .tdd.st-late { --tc: #D2543B; --tb: rgba(224,112,89,.15); }
+  .tdd.st-today { --tc: #2F9E5B; --tb: rgba(47,158,91,.14); }
+  .tdd.st-soon { --tc: #3F76C0; --tb: rgba(110,155,212,.17); }
+  .tdd-num { display: flex; align-items: center; gap: 7px; flex-shrink: 0; min-width: 44px; }
+  .tdd-num b { font: 700 38px/1 'Inter', sans-serif; letter-spacing: -1.2px; color: var(--tc); }
+  .tdd-num span { display: flex; flex-direction: column; }
+  .tdd-num small { font: 700 10.5px 'Inter', sans-serif; letter-spacing: .06em; color: var(--muted); }
+  .tdd-num small:first-child { color: var(--tc); }
+  .tdd-vl { width: 1px; align-self: stretch; margin: 4px 0; background: var(--line); flex-shrink: 0; }
+  .tdd .td-due-text { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; min-width: 0; padding: 0; margin: 0; }
+  .tdd .td-due-text:hover { background: none; }
+  .tdd .tdd-tag, html.td-center-mode [data-task-sheet] .tdd .tdd-tag { display: inline-flex; align-items: center; height: 25px; padding: 0 10px; border-radius: 8px; background: var(--tb); color: var(--tc); font: 700 13.5px 'Inter', sans-serif; white-space: nowrap; }
+  .tdd .td-due-text { align-self: stretch; justify-content: center; }
+  .tdd-l2 { display: flex; align-items: center; gap: 6px; max-width: 100%; font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; }
+  .tdd-l2 > span { flex-shrink: 0; }
+  .tdd .td-due-repeat { min-width: 0; overflow: hidden; }
+  .tdd .td-due-repeat span { overflow: hidden; text-overflow: ellipsis; }
+  .tdd .td-due-repeat { margin: 0; gap: 6px; font-size: 12.5px; font-weight: 500; }
+  .tdd .td-due-repeat svg { width: 12px; height: 12px; }
+  .tdd .td-due-repeat svg, .tdd-dot { flex-shrink: 0; }
+  .tdd-wdf { font-style: normal; }
+  @media (max-width: 520px) { .tdd-wdf { display: none; } }
+  .tdd-dot { width: 3px; height: 3px; border-radius: 2px; background: currentColor; opacity: .6; }
+  .tdd > .checkbox { margin-left: auto; flex-shrink: 0; }
+  .tdd.st-none .tdd-num b { font-size: 28px; }
   /* task detail view */
   .td-due { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
   .td-due-text { position: relative; flex: 1; padding: 6px; margin: -6px; border-radius: 8px; cursor: pointer; }
@@ -4686,6 +4713,11 @@
 
 
 
+
+  html[data-theme="dark"] body .tdd.st-late { --tc: #F08C73; --tb: rgba(224,112,89,.18); }
+  html[data-theme="dark"] body .tdd.st-today { --tc: #7FCB8E; --tb: rgba(111,194,135,.18); }
+  html[data-theme="dark"] body .tdd.st-soon { --tc: #8DB2E2; --tb: rgba(110,155,212,.18); }
+  html[data-theme="dark"] body .tdd { background: rgba(255,255,255,.05); }
 /* === MODE SOMBRE (généré par tools/dark-apply.py, ne pas modifier à la main) === */
   html[data-theme="dark"], html[data-theme="dark"] #v2, html[data-theme="dark"] #v2m {
     color-scheme: dark;
@@ -4776,6 +4808,7 @@
   html[data-theme="dark"] .v-count-sq { background: #2C2C2E; }
 
 html[data-theme="dark"] .po-day-tab.active { background: rgba(255,149,0,0.14); }
+html[data-theme="dark"] .tdd { background: rgba(255,255,255,0.09); }
 html[data-theme="dark"] .td-due-date.is-today { color: #4cc27a; }
 html[data-theme="dark"] .td-ig-embed iframe { border: 1px solid #2a2a2c; background: #1c1c1e; }
 html[data-theme="dark"] .td-ig-embed a { color: #9a9aa0; }
@@ -6001,15 +6034,18 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
 
               <input type="text" class="add-subtask-input" data-td-image-url-input placeholder="Lien de l'image…" style="display:none; margin-bottom: 14px;">
 
-              <div class="td-due" data-goto="date">
-                <div class="checkbox" data-td-checkbox></div>
+              <div class="td-due tdd st-none" data-goto="date">
+                <div class="tdd-num"><b data-tdd-day>–</b><span><small data-tdd-mon></small><small data-tdd-wd></small></span></div>
+                <div class="tdd-vl"></div>
                 <div class="td-due-text">
-                  <div class="td-due-date" data-td-due-label>Sans échéance</div>
-                  <div class="td-due-repeat" data-td-due-repeat style="display:none;">
-                    <span data-td-due-repeat-text></span>
+                  <span class="td-due-date tdd-tag" data-td-due-label>Sans date</span>
+                  <div class="tdd-l2"><span data-tdd-full>Ajouter une date</span><div class="td-due-repeat" data-td-due-repeat style="display:none;">
+                    <i class="tdd-dot"></i>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2.1l4 4-4 4"/><path d="M3 12.6v-1a4 4 0 0 1 4-4h14"/><path d="M7 21.9l-4-4 4-4"/><path d="M21 11.4v1a4 4 0 0 1-4 4H3"/></svg>
-                  </div>
+                    <span data-td-due-repeat-text></span>
+                  </div></div>
                 </div>
+                <div class="checkbox" data-td-checkbox></div>
               </div>
 
               <div class="td-back-row" data-td-back-row style="display:none;">
@@ -7870,14 +7906,37 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
       await saveRecordField(sheet, patch);
     }
   }
+  // bloc date de la fiche tâche : grand chiffre « 14 DÉC. LUN. » + état en tag coloré (retard / aujourd'hui / à venir)
+  function tddSync(sheet, dueDate, dueTime) {
+    const box = sheet.querySelector('.tdd'); if (!box) return;
+    const lab = sheet.querySelector('[data-td-due-label]');
+    const set = (sel, t) => { const e = sheet.querySelector(sel); if (e) e.textContent = t; };
+    box.classList.remove('st-late', 'st-today', 'st-soon', 'st-none');
+    if (!dueDate) {
+      box.classList.add('st-none'); set('[data-tdd-day]', '–'); set('[data-tdd-mon]', ''); set('[data-tdd-wd]', '');
+      lab.textContent = 'Sans date'; set('[data-tdd-full]', 'Ajouter une date'); return;
+    }
+    const d = new Date(dueDate + 'T00:00:00');
+    const n = daysFromToday(dueDate);
+    const t = dueTime ? ' · ' + dueTime.slice(0, 5) : '';
+    set('[data-tdd-day]', String(d.getDate()));
+    set('[data-tdd-mon]', ['JANV.', 'FÉVR.', 'MARS', 'AVR.', 'MAI', 'JUIN', 'JUIL.', 'AOÛT', 'SEPT.', 'OCT.', 'NOV.', 'DÉC.'][d.getMonth()]);
+    set('[data-tdd-wd]', DAYS_FULL_FR[d.getDay()].slice(0, 3).toUpperCase() + '.');
+    let txt, st;
+    if (n < 0) { st = 'late'; txt = n === -1 ? 'En retard depuis hier' : `En retard de ${-n} jours`; }
+    else if (n === 0) { st = 'today'; txt = "Aujourd'hui" + t; }
+    else { st = 'soon'; txt = (n === 1 ? 'Demain' : `Dans ${n} jours`) + t; }
+    box.classList.add('st-' + st);
+    lab.textContent = txt;
+    const fullEl = sheet.querySelector('[data-tdd-full]');
+    if (fullEl) fullEl.innerHTML = `<i class="tdd-wdf">${DAYS_FULL_FR[d.getDay()]} </i>`;
+    if (fullEl) fullEl.append(`${d.getDate()} ${MONTHS_FULL_LOWER_FR[d.getMonth()]}${d.getFullYear() !== new Date().getFullYear() ? ' ' + d.getFullYear() : ''}` + (n < 0 ? t : ''));
+  }
   function updateDueLabelFromCache(sheet) {
     const dueDate = currentDueDate(sheet);
     const dueTime = currentDueTime(sheet);
     const dueLabel = sheet.querySelector('[data-td-due-label]');
-    if (dueLabel) {
-      dueLabel.textContent = dueDate ? formatDateFull(dueDate, dueTime) : 'Sans échéance';
-      dueLabel.classList.toggle('is-today', dueDate === todayISO());
-    }
+    if (dueLabel) tddSync(sheet, dueDate, dueTime);
     const atLabel = sheet.querySelector('[data-at-date-label]');
     if (atLabel) {
       atLabel.textContent = dueDate ? formatDateFull(dueDate, dueTime) : 'Ajouter une date';
