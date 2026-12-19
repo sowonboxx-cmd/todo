@@ -2755,9 +2755,13 @@
   .vm-col-head.late h2 { color: var(--v-red); }
   .vm-col .v-icon-btn { background: var(--v-card); width: 32px; height: 32px; border-radius: 9px; color: var(--v-ink); }
   /* téléphone : vue Timeline */
-  .vm-tl { --tl-dot0: #9a9a9f; --tl-rail: var(--v-check, #E6E5E0); background: var(--v-card); border-radius: 16px; padding: 4px 12px 4px 4px; }
+  .vm-tl { --tl-dot0: #9a9a9f; --tl-rail: var(--v-check, #E6E5E0); padding: 0 2px 0 0; }
+  .vm-col:has(> .vm-tl), .vm-col:has(> .tl-bds) { background: var(--v-card); padding: 12px 12px 12px 6px; }
+  .vm-col:has(> .vm-tl) .vm-col-head, .vm-col:has(> .tl-bds) .vm-col-head { padding-left: 6px; }
+  .vm-col:has(> .vm-tl) .vm-col-head .v-icon-btn, .vm-col:has(> .tl-bds) .vm-col-head .v-icon-btn { background: var(--v-chip); }
+  .vm-col:has(> .tl-bds) .tl-bds { padding-left: 6px; }
   .tl-row { display: flex; align-items: center; gap: 10px; position: relative; padding: 11px 0; cursor: pointer; }
-  .tl-row::before { content: ""; position: absolute; left: 63px; top: 0; bottom: 0; width: 1.5px; background: var(--tl-rail); }
+  .tl-row::before { content: ""; position: absolute; left: 64.75px; top: 0; bottom: 0; width: 1.5px; background: var(--tl-rail); }
   .vm-tl > .tl-row:first-child::before { top: 18px; }
   .vm-tl > .tl-row:last-child::before { bottom: auto; height: 18px; }
   .vm-tl > .tl-row:only-child::before { display: none; }
@@ -2775,8 +2779,8 @@
   .tl-crumb .v-rep { display: inline-flex; flex-shrink: 0; }
   .tl-crumb .v-rep svg { width: 12px; height: 12px; }
   .tl-bd .v-subrow { margin-top: 7px; }
-  .tl-row .v-chk { width: 23px; height: 23px; border-radius: 7px; border-width: 2px; flex-shrink: 0; }
-  .tl-row .v-chk svg { width: 14px; height: 14px; }
+  .tl-row .v-chk { width: 20px; height: 20px; border-radius: 6px; border-width: 2px; flex-shrink: 0; align-self: flex-start; margin-top: 0; }
+  .tl-row .v-chk svg { width: 12px; height: 12px; }
   .tl-row.is-done .tl-ttl { color: var(--v-faint); text-decoration: line-through; }
   .tl-evr { align-items: flex-start; }
   .tl-ev { flex: 1; min-width: 0; background: rgba(47,158,91,.12); border-left: 4px solid #5DB574; border-radius: 4px 13px 13px 4px; padding: 9px 12px; margin: -6px 0; }
@@ -4782,6 +4786,7 @@
 
   html[data-theme="dark"] body .tl-ev { background: #2B3A28; border-left-color: #6FC287; }
   html[data-theme="dark"] body .vm-tl { --tl-dot0: #8E8E93; }
+
 
 /* === MODE SOMBRE (généré par tools/dark-apply.py, ne pas modifier à la main) === */
   html[data-theme="dark"], html[data-theme="dark"] #v2, html[data-theme="dark"] #v2m {
