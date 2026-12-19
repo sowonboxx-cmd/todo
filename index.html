@@ -3765,7 +3765,8 @@
   .lb-nx-a { display: flex; gap: 12px; align-items: center; border: none; background: none; padding: 0; cursor: pointer; text-align: left; font-family: inherit; color: inherit; min-width: 0; flex: 1; }
   .lb-nx-cur { justify-content: flex-start; align-items: center; }
   .lb-nx-a { flex: 0 0 auto; }
-  .lb-nx-tt { flex-direction: column; align-items: flex-start; gap: 3px; width: 100%; min-width: 0; }
+  .lb-nx-tt { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; width: 100%; min-width: 0; overflow: hidden; }
+  .lb-nx-cur .lb-nx-t { overflow: hidden; }
   .lb-nx-tt b, .lb-nx-tt small { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .lb-nx-cur .lb-nx-t { flex: 1; align-items: flex-start; }
   .lb-nx-cur .lb-btn { margin-top: 2px; }
@@ -4720,6 +4721,7 @@
   html[data-theme="dark"] body .tdd.st-today { --tc: #7FCB8E; --tb: rgba(111,194,135,.18); }
   html[data-theme="dark"] body .tdd.st-soon { --tc: #8DB2E2; --tb: rgba(110,155,212,.18); }
   html[data-theme="dark"] body .tdd { background: rgba(255,255,255,.05); }
+
 
 
 /* === MODE SOMBRE (généré par tools/dark-apply.py, ne pas modifier à la main) === */
