@@ -1058,7 +1058,7 @@
   .tdd-vl { width: 1px; align-self: stretch; margin: 4px 0; background: var(--line); flex-shrink: 0; }
   .tdd .td-due-text { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; padding: 0; margin: 0; }
   .tdd .td-due-text:hover { background: none; }
-  .tdd .tdd-tag, html.td-center-mode [data-task-sheet] .tdd .tdd-tag { display: block; color: var(--tc); font: 700 16.5px/1.2 'Inter', sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .tdd .tdd-tag, html.td-center-mode [data-task-sheet] .tdd .tdd-tag { display: block; padding: 0; background: none; color: var(--tc); font: 700 16px/1.25 'Inter', sans-serif; white-space: nowrap; }
   .tdd .td-due-text { align-self: stretch; justify-content: center; }
   .tdd-l2 { display: flex; align-items: center; gap: 6px; max-width: 100%; font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; }
   .tdd-l2 > span { flex-shrink: 0; }
@@ -4718,6 +4718,7 @@
   html[data-theme="dark"] body .tdd.st-today { --tc: #7FCB8E; --tb: rgba(111,194,135,.18); }
   html[data-theme="dark"] body .tdd.st-soon { --tc: #8DB2E2; --tb: rgba(110,155,212,.18); }
   html[data-theme="dark"] body .tdd { background: rgba(255,255,255,.05); }
+
 /* === MODE SOMBRE (généré par tools/dark-apply.py, ne pas modifier à la main) === */
   html[data-theme="dark"], html[data-theme="dark"] #v2, html[data-theme="dark"] #v2m {
     color-scheme: dark;
