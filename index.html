@@ -2754,6 +2754,61 @@
   .vm-col-head h2 { margin: 0; font-size: 16px; font-weight: 700; }
   .vm-col-head.late h2 { color: var(--v-red); }
   .vm-col .v-icon-btn { background: var(--v-card); width: 32px; height: 32px; border-radius: 9px; color: var(--v-ink); }
+  /* téléphone : vue Timeline */
+  .vm-tl { --tl-dot0: #9a9a9f; --tl-rail: var(--v-check, #E6E5E0); background: var(--v-card); border-radius: 16px; padding: 4px 12px 4px 4px; }
+  .tl-row { display: flex; align-items: center; gap: 10px; position: relative; padding: 11px 0; cursor: pointer; }
+  .tl-row::before { content: ""; position: absolute; left: 63px; top: 0; bottom: 0; width: 1.5px; background: var(--tl-rail); }
+  .vm-tl > .tl-row:first-child::before { top: 18px; }
+  .vm-tl > .tl-row:last-child::before { bottom: auto; height: 18px; }
+  .vm-tl > .tl-row:only-child::before { display: none; }
+  .tl-tm { align-self: flex-start; width: 50px; flex-shrink: 0; text-align: right; font: 500 13.5px/20px 'Inter', sans-serif; color: var(--v-muted); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tl-tm small { display: block; font-size: 11.5px; line-height: 15px; color: var(--v-faint); }
+  .tl-tm.dash { color: var(--v-faint); opacity: .6; }
+  .tl-tm.late { color: var(--v-red, #C8342B); font-size: 12px; }
+  .tl-tm.ev { color: var(--v-green, #2F9E5B); }
+  .tl-dot { align-self: flex-start; width: 11px; height: 11px; margin-top: 4.5px; border-radius: 50%; border: 2px solid var(--c); background: var(--v-card); box-sizing: border-box; flex-shrink: 0; position: relative; z-index: 1; }
+  .tl-bd { flex: 1; min-width: 0; }
+  .tl-ttl { display: block; font: 500 15px/20px 'Inter', sans-serif; color: var(--v-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tl-crumb { display: flex; align-items: center; gap: 6px; margin-top: 3px; font-size: 12.5px; color: var(--v-faint); min-width: 0; }
+  .tl-crumb .dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+  .tl-crumb .tx { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tl-crumb .v-rep { display: inline-flex; flex-shrink: 0; }
+  .tl-crumb .v-rep svg { width: 12px; height: 12px; }
+  .tl-bd .v-subrow { margin-top: 7px; }
+  .tl-row .v-chk { width: 23px; height: 23px; border-radius: 7px; border-width: 2px; flex-shrink: 0; }
+  .tl-row .v-chk svg { width: 14px; height: 14px; }
+  .tl-row.is-done .tl-ttl { color: var(--v-faint); text-decoration: line-through; }
+  .tl-evr { align-items: flex-start; }
+  .tl-ev { flex: 1; min-width: 0; background: rgba(47,158,91,.12); border-left: 4px solid #5DB574; border-radius: 4px 13px 13px 4px; padding: 9px 12px; margin: -6px 0; }
+  .tl-ev .tl-ttl { font-weight: 600; }
+  .tl-meta { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 12.5px; color: var(--v-faint); min-width: 0; }
+  .tl-meta svg { width: 13px; height: 13px; color: var(--v-green, #2F9E5B); flex-shrink: 0; }
+  .tl-meta span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tl-bds .v-ev-bd { margin: 0 0 8px; padding: 10px 12px 10px 10px; border-radius: 13px; }
+  .tl-bds .v-ev-bd span:last-child { white-space: nowrap; }
+  .vm-rec-open { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 16px; padding: 14px 2px 4px; border: none; border-top: 1px solid var(--v-line); background: none; font-family: inherit; color: var(--v-muted); text-align: left; cursor: pointer; }
+  .vm-rec-open > svg:first-child { width: 19px; height: 19px; flex-shrink: 0; }
+  .vm-rec-open span { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+  .vm-rec-open b { font: 600 14.5px 'Inter', sans-serif; color: var(--v-ink); }
+  .vm-rec-open small { font-size: 12.5px; color: var(--v-faint); }
+  .vm-rec-open > svg:last-child { width: 16px; height: 16px; }
+  .vm-rec-h { display: flex; align-items: center; gap: 10px; }
+  .vm-rec-h h3 { margin: 0; }
+  .vm-rec-back { width: 32px; height: 32px; border-radius: 10px; border: none; background: var(--v-chip); color: var(--v-ink); display: grid; place-items: center; cursor: pointer; flex-shrink: 0; }
+  .vm-rec-back svg { width: 16px; height: 16px; }
+  .vm-rec-seg { display: flex; margin: 14px 0 6px; }
+  .vm-rec-seg button { flex: 1; text-align: center; justify-content: center; }
+  .vm-rec-list { max-height: 55vh; overflow-y: auto; }
+  .vm-rec { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--v-line); }
+  .vm-rec-ck { width: 22px; height: 22px; border-radius: 7px; background: #9a9a9f; color: #fff; display: grid; place-items: center; flex-shrink: 0; }
+  .vm-rec-ck.p-high { background: var(--danger, #C8342B); } .vm-rec-ck.p-med { background: var(--accent-pvpp, #E0B04B); } .vm-rec-ck.p-low { background: var(--accent-manga-blue, #6E9BD4); }
+  .vm-rec-ck svg { width: 13px; height: 13px; }
+  .vm-rec-b { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .vm-rec-b b { font: 500 14.5px 'Inter', sans-serif; color: var(--v-faint); text-decoration: line-through; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .vm-rec-b small { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--v-faint); white-space: nowrap; overflow: hidden; }
+  .vm-rec-b small i { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+  .vm-rec-undo { border: none; background: var(--v-chip); color: var(--v-ink); font: 600 13px 'Inter', sans-serif; padding: 8px 12px; border-radius: 10px; cursor: pointer; flex-shrink: 0; }
+  .vm-rec-note { font-size: 12px; color: var(--v-faint); margin: 12px 0 0; }
   .vm-card { background: var(--v-card); border-radius: 13px; padding: 12px 13px; display: flex; gap: 11px; align-items: flex-start; cursor: pointer; }
   .vm-card .vm-top .v-ttl { font-size: 14.5px; }
   .vm-cats { display: flex; flex-direction: column; gap: 12px; }
@@ -2936,7 +2991,7 @@
   /* ---------- mobile V3 : vues en haut, menu pleine hauteur, bouton + recherche / ajout ---------- */
   .vm-views { display: flex; gap: 2px; background: #ffffff; border-radius: 12px; padding: 3px; flex-shrink: 0; margin-left: 6px; }
   .vm-views button {
-    width: 40px; height: 36px; border: none; border-radius: 9px; background: transparent; color: #8b8b8b; cursor: pointer;
+    width: 34px; height: 36px; border: none; border-radius: 9px; background: transparent; color: #8b8b8b; cursor: pointer;
     display: flex; align-items: center; justify-content: center;
   }
   .vm-views button svg { width: 19px; height: 19px; }
@@ -4724,6 +4779,10 @@
 
 
 
+
+  html[data-theme="dark"] body .tl-ev { background: #2B3A28; border-left-color: #6FC287; }
+  html[data-theme="dark"] body .vm-tl { --tl-dot0: #8E8E93; }
+
 /* === MODE SOMBRE (généré par tools/dark-apply.py, ne pas modifier à la main) === */
   html[data-theme="dark"], html[data-theme="dark"] #v2, html[data-theme="dark"] #v2m {
     color-scheme: dark;
@@ -4968,6 +5027,11 @@ html[data-theme="dark"] .td-act:hover { background: #2c2c2e; }
 html[data-theme="dark"] .tcal-c { border: 1.5px solid var(--v-chk-ring, #2a2a2c); }
 html[data-theme="dark"] .tcal-dots i { background: var(--v-chk-ring, #3a3a3c); }
 html[data-theme="dark"] .ag-bd { background: rgba(255,255,255,0.18); }
+html[data-theme="dark"] .tl-tm.late { color: var(--v-red, #ff6b5e); }
+html[data-theme="dark"] .tl-tm.ev { color: var(--v-green, #4cc27a); }
+html[data-theme="dark"] .tl-ev { background: rgba(76,194,122,0.12); }
+html[data-theme="dark"] .tl-meta svg { color: var(--v-green, #4cc27a); }
+html[data-theme="dark"] .vm-rec-ck.p-high { background: var(--danger, #ff6b5e); }
 html[data-theme="dark"] .vm-grab { background: #2c2c2e; }
 html[data-theme="dark"] .pk-hd h2 { color: #f2f2f3; }
 html[data-theme="dark"] .pk-reset { background: #1c1c1e; color: #f2f2f3; }
@@ -12554,6 +12618,8 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
     focusQuickAdd: false,
   };
   if (!['list', 'kanban', 'cats'].includes(V.view)) V.view = 'list';
+  V.ktl = LS.get('ktl', false); // téléphone : Kanban affiché en timeline (colonnes identiques, autre rendu)
+  V.recentOpen = false; V.recentTab = 'today';
   // on rouvre l'app là où on était (espace, projet / page, série ouverte…)
   // … sauf à l'ouverture de l'app (nouvel onglet / app relancée) : on arrive sur les tâches en Kanban (en retard, aujourd'hui, à venir)
   const FRESH = (() => { try { const f = !sessionStorage.getItem('v2_session'); sessionStorage.setItem('v2_session', '1'); return f; } catch (_) { return false; } })();
@@ -12582,6 +12648,7 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
     page: svg('<rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M8.5 9.5h7M8.5 13h7M8.5 16.5h4"/>', ' stroke-width="1.8"'),
     title: svg('<circle cx="12" cy="12" r="9"/><path d="M8.5 12.2l2.4 2.4 4.6-4.8"/>', ' style="color:#237F46"'),
     vList: svg('<path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.5" cy="6.5" r="1.1" fill="currentColor"/><circle cx="4.5" cy="12" r="1.1" fill="currentColor"/><circle cx="4.5" cy="17.5" r="1.1" fill="currentColor"/>'),
+    vTl: svg('<path d="M6.5 4v16"/><circle cx="6.5" cy="7" r="2.2" fill="currentColor" stroke="none"/><circle cx="6.5" cy="17" r="2.2" fill="currentColor" stroke="none"/><path d="M11 7h9M11 17h9M11 12h6"/>'),
     vKanban: svg('<rect x="3.5" y="4" width="4.6" height="16" rx="1.6"/><rect x="9.7" y="4" width="4.6" height="10" rx="1.6"/><rect x="15.9" y="4" width="4.6" height="13" rx="1.6"/>'),
     chevL: svg('<path d="M15 6l-6 6 6 6"/>'),
     chevR: svg('<path d="M9 6l6 6-6 6"/>'),
@@ -14167,6 +14234,37 @@ ${opts}</select>${I.down}</span>`;
         ${subRow(t)}
       </div></div>`;
   }
+  // ---- téléphone : vue Timeline (mêmes colonnes que le Kanban) ----
+  // heure à gauche, rond de la couleur de la priorité sur une ligne verticale, titre + projet › page, case à droite.
+  // anniversaires : bandeau bleu en haut ; rendez-vous : carte verte dans la ligne, heures dans la colonne
+  function tlRow(t, col) {
+    const c = colors(projOf(t));
+    const w = whenFor(t, col);
+    const late = !t.is_done && bucket(t) === 'o';
+    const tm = t.due_time ? t.due_time.slice(0, 5) : late && w.txt ? w.txt : '';
+    const dot = PRIO_COL[t.priority] || 'var(--tl-dot0)';
+    return `<div class="tl-row${t.is_done ? ' is-done' : ''}" data-v-open="${t.id}">
+      <span class="tl-tm${tm ? '' : ' dash'}${late ? ' late' : ''}">${tm ? esc(tm) : '—'}</span><span class="tl-dot" style="--c:${dot}"></span>
+      <div class="tl-bd"><span class="tl-ttl">${esc(t.title)}</span>
+        <div class="tl-crumb"><span class="dot" style="background:${c.dot}"></span><span class="tx">${esc(crumbText(t))}</span>${repIcon(t)}</div>${subRow(t)}</div>
+      ${chk(t)}</div>`;
+  }
+  function tlEv(it) {
+    const e = it.e;
+    AG.byId.set(e.id, e);
+    const meta = e.location ? `${AG_IC.pin}<span>${esc(e.location.split('\n')[0])}</span>` : `${AG_IC.cal}<span>${esc(e.cal || 'Calendrier')}</span>`;
+    return `<div class="tl-row tl-evr" data-ag-open="${esc(e.id)}" role="button" tabindex="0">
+      <span class="tl-tm ev">${e.allDay ? 'Jour.' : esc(e.start || '…')}${!e.allDay && e.end ? `<small>${esc(e.end)}</small>` : ''}</span><span class="tl-dot" style="--c:#5DB574"></span>
+      <div class="tl-ev"><span class="tl-ttl">${esc(e.title)}</span><span class="tl-meta">${meta}</span></div></div>`;
+  }
+  function tlHtml(rows, items, col) {
+    const bds = items.filter(x => x.kind === 'bd'), evs = items.filter(x => x.kind !== 'bd');
+    const tKey = t => t.is_done || !t.due_date ? '~' : t.due_date + ' ' + (t.due_time ? t.due_time.slice(0, 5) : '99:99');
+    let i = 0, out = '';
+    rows.forEach(t => { const k = tKey(t); while (i < evs.length && evs[i].key < k) out += tlEv(evs[i++]); out += tlRow(t, col); });
+    while (i < evs.length) out += tlEv(evs[i++]);
+    return (bds.length ? `<div class="tl-bds">${bds.map(agHtml).join('')}</div>` : '') + (out ? `<div class="vm-tl">${out}</div>` : '');
+  }
   function mCardHtml(t, col) {
     const w = whenFor(t, col);
     const c = colors(projOf(t));
@@ -14219,14 +14317,15 @@ ${opts}</select>${I.down}</span>`;
       return;
     }
     const label = activeFilterLabel();
-    mroot.querySelector('[data-vm-title]').textContent = label || (V.view === 'cats' ? 'Catégories' : V.view === 'kanban' ? 'Kanban' : V.view === 'cal' ? 'Calendrier' : 'Tâches');
+    mroot.querySelector('[data-vm-title]').textContent = label || (V.view === 'cats' ? 'Catégories' : V.view === 'kanban' ? (V.ktl ? 'Timeline' : 'Kanban') : V.view === 'cal' ? 'Calendrier' : 'Tâches');
     mroot.querySelector('[data-vm-chips]').innerHTML = chipHtml();
     const badge = mroot.querySelector('[data-vm-fbadge]');
     const nf = advCount() + (V.sort !== 'due' ? 1 : 0);
     badge.hidden = !nf;
     badge.textContent = nf || '';
-    mroot.querySelector('[data-vm-views]').innerHTML = [['list', 'Liste', I.vList], ['kanban', 'Kanban', I.vKanban], ['cats', 'Catégories', I.vCats], ['cal', 'Calendrier', I.vCal]]
-      .map(([k, l, ic]) => `<button type="button" class="${V.view === k ? 'on' : ''}" data-v-view="${k}" aria-label="${l}" aria-pressed="${V.view === k}">${ic}</button>`).join('');
+    const vOn = k => k === 'tl' ? V.view === 'kanban' && V.ktl : k === 'kanban' ? V.view === 'kanban' && !V.ktl : V.view === k;
+    mroot.querySelector('[data-vm-views]').innerHTML = [['list', 'Liste', I.vList], ['kanban', 'Kanban', I.vKanban], ['tl', 'Timeline', I.vTl], ['cats', 'Catégories', I.vCats], ['cal', 'Calendrier', I.vCal]]
+      .map(([k, l, ic]) => `<button type="button" class="${vOn(k) ? 'on' : ''}" data-v-view="${k}" aria-label="${l}" aria-pressed="${vOn(k)}">${ic}</button>`).join('');
 
     const all = cachedTodos.filter(passFilters);
     const track = mroot.querySelector('[data-vm-track]');
@@ -14256,7 +14355,7 @@ ${opts}</select>${I.down}</span>`;
       pages = cols.map(({ col, tasks }) => `<div class="vm-page vm-kpage" data-v-scroll="mk-${col.key}"><div class="vm-col">
           <div class="vm-col-head${col.late ? ' late' : ''}"><h2>${col.title}</h2>${col.wd ? `<span class="v-col-wd">${col.wd}</span>` : ''}<span class="v-col-n">${tasks.length}</span>
             ${col.key !== 'o' ? `<button type="button" class="v-icon-btn" data-v-new-date="${col.date || (col.key === 'l' ? col.drop : '')}" aria-label="Ajouter une tâche : ${col.title}">${I.plus}</button>` : ''}</div>
-          ${agMerge(tasks, agDay(col.date), t => mCardHtml(t, col)) || '<div class="vm-empty" style="padding:32px 0">Aucune tâche</div>'}
+          ${(V.ktl ? tlHtml(tasks, agDay(col.date), col) : agMerge(tasks, agDay(col.date), t => mCardHtml(t, col))) || '<div class="vm-empty" style="padding:32px 0">Aucune tâche</div>'}
         </div></div>`).join('');
     } else {
       const isCats = V.view === 'cats';
@@ -14403,7 +14502,63 @@ ${opts}</select>${I.down}</span>`;
     const t = document.querySelector('[data-addtask-sheet] [data-at-title]');
     if (t && title) t.value = title;
   }
+  // ---- « Terminées récemment » (bas des filtres) : revenir en arrière après un clic de trop ----
+  // journal local des tâches cochées depuis ce téléphone (garde l'ancienne date des tâches récurrentes),
+  // complété par les tâches terminées ailleurs (completed_at)
+  function doneLogGet() { return (LS.get('done_log', []) || []).filter(x => x && x.id && Date.now() - x.at < 8 * 864e5); }
+  function doneLogAdd(t) { const l = doneLogGet().filter(x => x.id !== t.id || x.rep); l.unshift({ id: t.id, at: Date.now(), rep: !!t.repeat_rule, prev: t.due_date || null }); LS.set('done_log', l.slice(0, 80)); }
+  function recentDone(tab) {
+    const since = tab === 'week' ? Date.now() - 7 * 864e5 : new Date(new Date().toDateString()).getTime();
+    const seen = new Set(), out = [];
+    doneLogGet().forEach((x, i) => {
+      if (x.at < since) return;
+      const t = cachedTodos.find(y => y.id === x.id); if (!t) return;
+      if (!x.rep && !t.is_done) return; // déjà rouverte
+      if (x.rep && t.due_date === x.prev) return; // récurrente déjà remise
+      if (!x.rep) { if (seen.has(t.id)) return; seen.add(t.id); }
+      out.push({ t, at: x.at, rep: x.rep, prev: x.prev, k: 'l' + i });
+    });
+    cachedTodos.forEach(t => { if (t.is_done && !seen.has(t.id) && t.completed_at && Date.parse(t.completed_at) >= since) { seen.add(t.id); out.push({ t, at: Date.parse(t.completed_at), rep: false, k: 't' + t.id }); } });
+    return out.sort((a, b) => b.at - a.at);
+  }
+  const recentWhen = at => { const d = new Date(at); return d.toDateString() === new Date().toDateString() ? d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : d.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric' }); };
+  const RECENT = new Map();
+  function renderRecentSheet() {
+    const list = recentDone(V.recentTab);
+    RECENT.clear(); list.forEach(x => RECENT.set(x.k, x));
+    mroot.querySelector('[data-vm-sheet]').innerHTML = `
+      <div class="vm-grab"></div>
+      <div class="vm-rec-h"><button type="button" class="vm-rec-back" data-vm-recent-back aria-label="Retour aux filtres">${I.chevL || '‹'}</button><h3>Terminées récemment</h3></div>
+      <div class="v-seg vm-rec-seg">${[['today', 'Aujourd’hui'], ['week', '7 jours']].map(([k, l]) => `<button type="button" class="${V.recentTab === k ? 'on' : ''}" data-vm-rtab="${k}">${l}</button>`).join('')}</div>
+      <div class="vm-rec-list">${list.length ? list.map(x => { const c = colors(projOf(x.t)); return `<div class="vm-rec">
+        <span class="vm-rec-ck${PRIO_LBL[x.t.priority] ? ' p-' + x.t.priority : ''}">${I.check}</span>
+        <span class="vm-rec-b"><b>${esc(x.t.title)}</b><small><i style="background:${c.dot}"></i>${esc(crumbText(x.t))} · ${recentWhen(x.at)}</small></span>
+        <button type="button" class="vm-rec-undo" data-vm-restore="${x.k}">Rétablir</button></div>`; }).join('') : '<div class="vm-empty" style="padding:28px 0">Rien de coché pour l’instant.</div>'}</div>
+      <p class="vm-rec-note">Rétablir remet la tâche à sa place, avec sa date.</p>`;
+  }
+  async function restoreDone(x) {
+    const t = x.t;
+    let patch;
+    if (x.rep) patch = { due_date: x.prev, is_done: false, completed_at: null };
+    else patch = { is_done: false, completed_at: null };
+    Object.assign(t, patch);
+    LS.set('done_log', doneLogGet().filter(y => !(y.id === t.id && y.at === x.at)));
+    v2Render();
+    const { error } = await sb.from('todos').update(patch).eq('id', t.id);
+    if (error) { console.error(error); alertBubble('Erreur de sauvegarde.'); loadData(); }
+  }
+  mroot.addEventListener('click', (e) => {
+    const el = e.target.closest('[data-vm-recent],[data-vm-recent-back],[data-vm-rtab],[data-vm-restore]');
+    if (!el) return;
+    e.stopPropagation();
+    if (el.dataset.vmRecent !== undefined) { V.recentOpen = true; renderRecentSheet(); return; }
+    if (el.dataset.vmRecentBack !== undefined) { V.recentOpen = false; renderFilterSheet(); return; }
+    if (el.dataset.vmRtab) { V.recentTab = el.dataset.vmRtab; renderRecentSheet(); return; }
+    const x = RECENT.get(el.dataset.vmRestore); if (x) restoreDone(x);
+  }, true);
   function renderFilterSheet() {
+    if (V.recentOpen) { renderRecentSheet(); return; }
+    const nRec = recentDone('today').length;
     mroot.querySelector('[data-vm-sheet]').innerHTML = `
       <div class="vm-grab"></div>
       <h3>Filtres et tri</h3>
@@ -14412,14 +14567,17 @@ ${opts}</select>${I.down}</span>`;
       <div class="vm-field"><span>Priorité</span>${seg('prio', [['all', 'Toutes'], ['high', 'Prioritaires']])}</div>
       <div class="vm-field"><span>Sous-tâches</span>${seg('subs', [['all', 'Toutes'], ['with', 'Avec'], ['without', 'Sans']])}</div>
       <div class="vm-field"><span>Terminées</span>${seg('done', [['false', 'Masquées'], ['true', 'Affichées']])}</div>
-      <div class="vm-sheet-actions"><button type="button" data-v-reset>Réinitialiser</button><button type="button" class="main" data-vm-sheet-close>OK</button></div>`;
+      <div class="vm-sheet-actions"><button type="button" data-v-reset>Réinitialiser</button><button type="button" class="main" data-vm-sheet-close>OK</button></div>
+      <button type="button" class="vm-rec-open" data-vm-recent>${UNDO_SVG}<span><b>Terminées récemment</b><small>${nRec ? `${nRec} tâche${nRec > 1 ? 's' : ''} cochée${nRec > 1 ? 's' : ''} aujourd’hui` : 'Revenir en arrière sur une tâche cochée'}</small></span>${I.chevR || ''}</button>`;
   }
+  const UNDO_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>';
   function openFilterSheet() {
     renderFilterSheet();
     mroot.querySelector('[data-vm-sheet]').classList.add('open');
     mroot.querySelector('[data-vm-sheet-bd]').classList.add('open');
   }
   function closeFilterSheet() {
+    V.recentOpen = false;
     mroot.querySelector('[data-vm-sheet]').classList.remove('open');
     mroot.querySelector('[data-vm-sheet-bd]').classList.remove('open');
   }
@@ -14583,6 +14741,7 @@ ${opts}</select>${I.down}</span>`;
     if (!t) return;
     const item = btn.closest('[data-v-open]');
     const willBeDone = !t.is_done;
+    if (willBeDone) doneLogAdd(t);
     if (t.repeat_rule && willBeDone) {
       const next = computeNextOccurrence(t.repeat_rule, t.due_date);
       if (next) {
@@ -14894,7 +15053,7 @@ ${opts}</select>${I.down}</span>`;
       return;
     }
     if (d.vHome !== undefined) { V.view = 'kanban'; LS.set('view', 'kanban'); V.dTab = 't'; V.mTab = 't'; V.mKcol = KTAB_COL.t; setFilter({}); return; } // logo / nom de l'app = accueil (Kanban)
-    if (d.vView) { V.space = null; V.view = d.vView; LS.set('view', V.view); v2Render(); return; }
+    if (d.vView) { V.space = null; if (d.vView === 'tl' || d.vView === 'kanban') { V.ktl = d.vView === 'tl'; LS.set('ktl', V.ktl); } V.view = d.vView === 'tl' ? 'kanban' : d.vView; LS.set('view', V.view); v2Render(); return; }
     if (d.vDtab) { V.dTab = d.vDtab; LS.set('dtab', V.dTab); v2Render(); return; }
     if (d.vMtab) {
       if (d.vMtab[0] === 'p') V.mPcol = +d.vMtab.slice(1);
