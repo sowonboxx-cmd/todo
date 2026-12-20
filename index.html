@@ -2176,6 +2176,9 @@
     flex-shrink: 0; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background .15s ease;
   }
   .v-chk:hover { background: color-mix(in srgb, var(--v-chk-ring, #C4C3BD) 22%, transparent); }
+  /* zone de clic plus large que la case dessinée : un clic un peu à côté coche au lieu d'ouvrir la tâche */
+  .v-chk { position: relative; }
+  .v-chk::before { content: ''; position: absolute; inset: -12px -9px -12px -13px; }
   .v-chk svg { width: 12px; height: 12px; opacity: 0; color: #fff; }
   /* contour selon la priorité (vraie bordure : même épaisseur sur les 4 côtés) */
   .v-chk.p-high { --v-chk-ring: var(--danger); }
@@ -4826,6 +4829,7 @@
 
   html[data-theme="dark"] body .dp-acts-foot { background: #1c1c1e; }
   html[data-theme="dark"] body .dp-acts-foot .dp-cancel { background: #2C2C2E; }
+
 
 /* === MODE SOMBRE (généré par tools/dark-apply.py, ne pas modifier à la main) === */
   html[data-theme="dark"], html[data-theme="dark"] #v2, html[data-theme="dark"] #v2m {
@@ -15127,6 +15131,8 @@ ${opts}</select>${I.down}</span>`;
       else alertBubble(`${ids.length} tâche${ids.length > 1 ? 's' : ''} supprimée${ids.length > 1 ? 's' : ''}`);
     });
   }
+  // la case ne prend pas le focus au clic : sinon le navigateur peut faire défiler la colonne entre l'appui et le relâché, et le clic tombe sur la carte
+  document.addEventListener('mousedown', e => { if (e.target.closest?.('#v2 [data-v-chk]')) e.preventDefault(); }, true);
   function onClick(e) {
     // mode sélection : un clic sur une ligne la coche / décoche (Maj+clic = toute la plage)
     if (SEL.on && !isMobile()) {
