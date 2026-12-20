@@ -18682,7 +18682,12 @@ ${opts}</select>${I.down}</span>`;
         if (k === 'owned') { if (val) { patch.wish = false; if (!v.bought_at) patch.bought_at = lbToday(); } else Object.assign(patch, { read: false, read_at: null, bought_at: null, wish: true }); } // décoché = repasse « à acheter »
         await lbVolSet(v, patch); return;
       }
-      if ((el = d('[data-lbv-fmt]'))) { await lbVolSet(v, { format: lbFmtToggle(v.format || lbSer(v.series_id)?.format, el.dataset.lbvFmt) }); return; }
+      if ((el = d('[data-lbv-fmt]'))) {
+        const cur = v.format || lbSer(v.series_id)?.format, k = el.dataset.lbvFmt;
+        // décocher le seul format coché = on n'a pas ce tome (comme décocher « Je l'ai »)
+        if (lbHas(cur, k) && cur !== 'both') { await lbVolSet(v, { owned: false, read: false, read_at: null, bought_at: null, wish: true }); return; }
+        await lbVolSet(v, { format: lbFmtToggle(cur, k) }); return;
+      }
       if ((el = d('[data-lbv-rate]'))) { const r = +el.dataset.lbvRate; await lbVolSet(v, { rating: v.rating === r ? null : r }); return; }
       if ((el = d('[data-lbv-date]'))) { const k = el.dataset.lbvDate; lbPickDate(el, v[k], iso => lbVolSet(v, { [k]: iso })); return; }
       if ((el = d('[data-lbv-pv]'))) { lbViewer(v.previews || [], +el.dataset.lbvPv, `${lbSer(v.series_id)?.title || ''} · ${lbTn(v)}`); return; }
