@@ -3414,6 +3414,7 @@
   .lb-tools .v-seg button svg { width: 14px; height: 14px; margin-right: 4px; vertical-align: -2px; }
   .lb-tools .v-seg small { color: #a3a3a3; }
   .lb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 18px 16px; padding-bottom: 30px; }
+  .lb-grid > .lb-card { content-visibility: auto; contain-intrinsic-size: auto 290px; } /* les cartes hors écran ne sont ni dessinées ni leurs couvertures chargées */
   .lb-card { display: block; text-align: left; background: none; border: none; padding: 0; cursor: pointer; color: inherit; min-width: 0; }
   .lb-cvw { position: relative; }
   .lb-cv { aspect-ratio: 2/3; border-radius: 10px; background-size: cover; background-position: center; background-color: #EBEBE8; box-shadow: 0 2px 8px rgba(0,0,0,.12); display: flex; align-items: flex-end; padding: 10px; transition: transform .15s; }
@@ -17236,9 +17237,21 @@ ${opts}</select>${I.down}</span>`;
   const lbFmtToggle = (f, k) => { const on = new Set(['paper', 'digital'].filter(x => lbHas(f, x))); on.has(k) ? on.delete(k) : on.add(k); if (!on.size) on.add(k); return on.size === 2 ? 'both' : [...on][0]; };
   const lbFmtLabel = f => f === 'both' ? 'Papier + digital' : f === 'digital' ? 'Digital' : 'Papier';
   const lbFmtSeg = (f, attr) => `<div class="lb-fmtseg">${[['paper', 'Papier', LBI.book], ['digital', 'Digital', LBI.tablet]].map(([k, l, ic]) => `<button type="button" class="lb-fbtn${lbHas(f, k) ? ' on' : ''}" aria-pressed="${lbHas(f, k)}" ${attr}="${k}">${ic}${l}<span class="lb-fck">${I.check}</span></button>`).join('')}</div>`;
-  const lbSer = id => LB.series.find(s => s.id === id);
-  const lbVol = id => LB.vols.find(v => v.id === id);
-  const lbVolsOf = sid => LB.vols.filter(v => v.series_id === sid).sort((a, b) => (+a.number || 0) - (+b.number || 0));
+  // index construits une fois par rendu (puis jetés) : avec ~700 séries et ~3 300 tomes, chercher dans les tableaux à chaque carte ralentissait la frappe
+  let LBIX = null;
+  function lbIx() {
+    if (LBIX) return LBIX;
+    const ser = new Map(), vol = new Map(), bySer = new Map();
+    LB.series.forEach(x => ser.set(x.id, x));
+    LB.vols.forEach(v => { vol.set(v.id, v); let a = bySer.get(v.series_id); if (!a) bySer.set(v.series_id, a = []); a.push(v); });
+    bySer.forEach(a => a.sort((a, b) => (+a.number || 0) - (+b.number || 0)));
+    LBIX = { ser, vol, bySer };
+    queueMicrotask(() => { LBIX = null; });
+    return LBIX;
+  }
+  const lbSer = id => lbIx().ser.get(id);
+  const lbVol = id => lbIx().vol.get(id);
+  const lbVolsOf = sid => (lbIx().bySer.get(sid) || []).slice();
   const lbToday = () => todayISO();
   const lbFmtDate = iso => iso ? formatDateShort(iso) + (iso.slice(0, 4) !== lbToday().slice(0, 4) ? ' ' + iso.slice(0, 4) : '') : '';
   const lbNorm = s => (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
@@ -18522,8 +18535,9 @@ ${opts}</select>${I.down}</span>`;
   }
 
   // ---------- Événements ----------
+  let lbQTimer = 0;
   document.addEventListener('input', e => {
-    if (e.target.matches?.('[data-lb-q]')) { LB.q = e.target.value; v2Render(); }
+    if (e.target.matches?.('[data-lb-q]')) { LB.q = e.target.value; clearTimeout(lbQTimer); lbQTimer = setTimeout(v2Render, 140); } // on attend la fin de la frappe avant de redessiner
   });
   document.addEventListener('keydown', async e => {
     if (e.key === 'Enter' && e.target.matches?.('[data-lb-preadd]')) { const v = e.target.value.trim(); if (!v) return; e.target.value = ''; await lbAddPrepub(v); document.querySelector('[data-lb-preadd]')?.focus(); }
