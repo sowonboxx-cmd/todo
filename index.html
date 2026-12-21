@@ -2175,6 +2175,7 @@
     width: 18px; height: 18px; border-radius: 5px; background: transparent; box-sizing: border-box; border: 1.5px solid var(--v-chk-ring, #C4C3BD); padding: 0;
     flex-shrink: 0; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background .15s ease;
   }
+  .v-eplate { font-size: .82em; font-weight: 700; color: var(--danger); white-space: nowrap; }
   .v-chk:hover { background: color-mix(in srgb, var(--v-chk-ring, #C4C3BD) 22%, transparent); }
   /* zone de clic plus large que la case dessinée : un clic un peu à côté coche au lieu d'ouvrir la tâche */
   .v-chk { position: relative; }
@@ -4829,6 +4830,7 @@
 
   html[data-theme="dark"] body .dp-acts-foot { background: #1c1c1e; }
   html[data-theme="dark"] body .dp-acts-foot .dp-cancel { background: #2C2C2E; }
+
 
 
 /* === MODE SOMBRE (généré par tools/dark-apply.py, ne pas modifier à la main) === */
@@ -8749,6 +8751,13 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
       const record = getRecord(sheet.dataset.recordKind, sheet.dataset.recordId);
       const willBeDone = record ? !record.is_done : !cb.classList.contains('done');
 
+      if (record?.episodes?.list && willBeDone && record.episodes.list[(record.episodes.i || 0) + 1]) { // série : épisode suivant
+        const e = record.episodes, nx = e.list[(e.i || 0) + 1];
+        await saveRecordField(sheet, { episodes: { ...e, i: (e.i || 0) + 1 }, title: `${e.show} ${nx.c}`, due_date: nx.d || null, is_done: false, completed_at: null });
+        const ti = sheet.querySelector('[data-td-title]'); if (ti) { ti.value = record.title; tdTitleFit(ti); }
+        updateDueLabelFromCache(sheet); updateGlobalRemainingCount(); refreshProjectBlocks(); loadData();
+        return;
+      }
       if (record && record.repeat_rule && willBeDone) {
         const nextDate = computeNextOccurrence(record.repeat_rule, record.due_date);
         if (nextDate) {
@@ -12932,6 +12941,9 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
     const pct = Math.round((s.d / s.n) * 100);
     return `<div class="v-subrow"><span class="v-bar"><span style="width:${pct}%"></span></span><small>${s.d}/${s.n}</small></div>`;
   }
+  // séries suivies (todos.episodes) : combien d'épisodes déjà sortis restent à prendre
+  const epBehind = t => { const e = t.episodes; if (!e?.list || t.is_done) return 0; const today = todayISO(); return e.list.slice(e.i || 0).filter(x => x.d && x.d <= today).length; };
+  const epLate = t => { const n = epBehind(t); return n > 1 ? ` <span class="v-eplate">${n} épisodes en retard</span>` : ''; };
   const chk = t => `<button type="button" class="v-chk${t.is_done ? ' done' : ''}${PRIO_LBL[t.priority] ? ' p-' + t.priority : ''}" data-v-chk="${t.id}" aria-label="${t.is_done ? 'Rouvrir' : 'Terminer'} : ${esc(t.title)}">${I.check}</button>`;
 
   // ---------------- catégories de tâches (propres à chaque projet, partagées par ses pages) ----------------
@@ -13751,7 +13763,7 @@ ${opts}</select>${I.down}</span>`;
     const isSel = SEL.on && SEL.ids.has(t.id);
     return `<div class="v-row${t.is_done ? ' is-done' : ''}${SEL.on ? ' v-selmode' : ''}${isSel ? ' sel' : ''}" data-v-open="${t.id}">
       ${SEL.on ? selBox(isSel, `data-v-sel="${t.id}"`) : chk(t)}
-      <div class="v-tcell"><span class="v-ttl">${esc(t.title)}</span>${t.priority === 'high' && !t.is_done && !prioCol ? '<span class="v-pill prio">Prioritaire</span>' : ''}${s && s.n ? `<span class="v-sub"><span class="v-bar"><span style="width:${pct}%"></span></span>${s.d}/${s.n}</span>` : ''}</div>
+      <div class="v-tcell"><span class="v-ttl">${esc(t.title)}${epLate(t)}</span>${t.priority === 'high' && !t.is_done && !prioCol ? '<span class="v-pill prio">Prioritaire</span>' : ''}${s && s.n ? `<span class="v-sub"><span class="v-bar"><span style="width:${pct}%"></span></span>${s.d}/${s.n}</span>` : ''}</div>
       <span>${inCtx ? tcatBtn(t) : p ? `<button type="button" class="v-pill" style="background:${c.pill};color:${c.fg}" data-v-proj="${p.id}">${esc(p.name)}</button>` : ''}</span>
       ${prioCol ? `<span><button type="button" class="v-priobtn" data-v-prio="${t.id}" aria-label="Changer la priorité" aria-haspopup="menu">${prioCell(t)}</button></span>` : `<span class="v-pagecell">${esc(pg?.title || '')}</span>`}
       <span><button type="button" class="v-pill st-${st} v-stbtn" data-v-st="${t.id}" aria-label="Changer le statut" aria-haspopup="menu">${ST_LABEL[st]}</button></span>
@@ -14194,7 +14206,7 @@ ${opts}</select>${I.down}</span>`;
     return `<div class="v-card${t.is_done ? ' is-done' : ''}" draggable="true" data-v-open="${t.id}" data-v-drag="${t.id}">
       ${chk(t)}
       <div class="v-card-body">
-        <div class="v-card-top"><span class="v-ttl">${esc(t.title)}</span>${w.txt || isRepeating(t) ? `<span class="v-when ${w.cls}">${w.txt}${repIcon(t)}</span>` : ''}</div>
+        <div class="v-card-top"><span class="v-ttl">${esc(t.title)}${epLate(t)}</span>${w.txt || isRepeating(t) ? `<span class="v-when ${w.cls}">${w.txt}${repIcon(t)}</span>` : ''}</div>
         <div class="v-crumb"><span class="dot" style="background:${c.dot}"></span><span>${esc(crumbText(t))}</span></div>
         ${subRow(t)}
       </div>
@@ -14229,7 +14241,7 @@ ${opts}</select>${I.down}</span>`;
     return `<div class="v-card v-ccard${t.is_done ? ' is-done' : ''}" draggable="true" data-v-open="${t.id}" data-v-drag="${t.id}">
       ${chk(t)}
       <div class="v-card-body">
-        <div class="v-card-top"><span class="v-ttl">${esc(t.title)}</span></div>
+        <div class="v-card-top"><span class="v-ttl">${esc(t.title)}${epLate(t)}</span></div>
         <div class="v-cmeta">${PRIO_LBL[t.priority] ? `<span class="v-prio" style="color:${PRIO_COL[t.priority]}">${FLAG_SVG}</span>` : ''}<span class="v-cdue${late ? ' late' : b === 't' && !t.is_done ? ' today' : ''}">${t.due_date ? dateTime(t) : 'Sans date'}${repIcon(t)}</span>${!V.page && !noPg && pg ? `<span class="v-cpg">${esc(pg.title)}</span>` : ''}<span class="v-gsp"></span><span class="v-pill st-${st}">${ST_LABEL[st]}</span></div>
         ${subRow(t)}
       </div>
@@ -14316,11 +14328,11 @@ ${opts}</select>${I.down}</span>`;
       const pg = pageOf(t);
       if (mobile) {
         return `<div class="vm-btask${t.is_done ? ' is-done' : ''}" data-v-open="${t.id}">${chk(t)}<div class="vm-body" style="gap:5px">
-          <div class="vm-top"><span class="v-ttl">${esc(t.title)}</span>${w.txt ? `<span class="vm-when ${w.cls === 'late' ? 'late' : ''}">${w.txt}</span>` : ''}</div>
+          <div class="vm-top"><span class="v-ttl">${esc(t.title)}${epLate(t)}</span>${w.txt ? `<span class="vm-when ${w.cls === 'late' ? 'late' : ''}">${w.txt}</span>` : ''}</div>
           <span class="vm-pg">${esc(pg?.title || '')}</span>${subRow(t)}</div></div>`;
       }
       return `<div class="v-btask${t.is_done ? ' is-done' : ''}" data-v-open="${t.id}">${chk(t)}<div class="v-card-body">
-        <div class="v-btop"><span class="v-ttl">${esc(t.title)}</span>${w.txt ? `<span class="v-when ${w.cls}">${w.txt}</span>` : ''}</div>
+        <div class="v-btop"><span class="v-ttl">${esc(t.title)}${epLate(t)}</span>${w.txt ? `<span class="v-when ${w.cls}">${w.txt}</span>` : ''}</div>
         <span class="v-pg">${esc(pg?.title || '')}</span>${subRow(t)}</div></div>`;
     }).join('');
     return `<article class="v-block" style="--c-bg:${c.bg};--c-fg:${c.fg}">
@@ -14364,7 +14376,7 @@ ${opts}</select>${I.down}</span>`;
     const c = colors(projOf(t));
     return `<div class="vm-row${t.is_done ? ' is-done' : ''}${slim ? ' slim' : ''}" data-v-open="${t.id}">${chk(t)}
       <div class="vm-body">
-        <div class="vm-top"><span class="v-ttl">${esc(t.title)}</span>${when || isRepeating(t) ? `<span class="vm-when${late ? ' late' : bucket(t) === 't' && !t.is_done ? ' today' : ''}">${when}${repIcon(t)}</span>` : ''}</div>
+        <div class="vm-top"><span class="v-ttl">${esc(t.title)}${epLate(t)}</span>${when || isRepeating(t) ? `<span class="vm-when${late ? ' late' : bucket(t) === 't' && !t.is_done ? ' today' : ''}">${when}${repIcon(t)}</span>` : ''}</div>
         ${slim ? (V.page ? '' : `<div class="vm-crumb"><span>${esc(pageOf(t)?.title || '')}</span></div>`) : `<div class="vm-crumb"><span class="dot" style="background:${c.dot}"></span><span>${esc(crumbText(t))}</span></div>`}
         ${subRow(t)}
       </div></div>`;
@@ -14381,7 +14393,7 @@ ${opts}</select>${I.down}</span>`;
     const dot = PRIO_COL[t.priority] || 'var(--tl-dot0)';
     return `<div class="tl-row${t.is_done ? ' is-done' : ''}" data-v-open="${t.id}">
       <span class="tl-tm${tm ? '' : ' dash'}${late ? ' late' : ''}">${tm ? esc(tm) : '—'}${t.due_time && t.due_end_time ? `<small>${t.due_end_time.slice(0, 5)}</small>` : ''}</span><span class="tl-dot" style="--c:${dot}"></span>
-      <div class="tl-bd"><span class="tl-ttl">${esc(t.title)}</span>
+      <div class="tl-bd"><span class="tl-ttl">${esc(t.title)}${epLate(t)}</span>
         <div class="tl-crumb"><span class="dot" style="background:${c.dot}"></span><span class="tx">${esc(crumbText(t))}${durTxt ? ' · ' + durTxt : ''}</span>${repIcon(t)}</div>${subRow(t)}</div>
       ${chk(t)}</div>`;
   }
@@ -14406,7 +14418,7 @@ ${opts}</select>${I.down}</span>`;
     const c = colors(projOf(t));
     return `<div class="vm-card${t.is_done ? ' is-done' : ''}" data-v-open="${t.id}">${chk(t)}
       <div class="vm-body">
-        <div class="vm-top"><span class="v-ttl">${esc(t.title)}</span>${w.txt || isRepeating(t) ? `<span class="vm-when${w.cls === 'late' ? ' late' : bucket(t) === 't' && !t.is_done ? ' today' : ''}">${w.txt}${repIcon(t)}</span>` : ''}</div>
+        <div class="vm-top"><span class="v-ttl">${esc(t.title)}${epLate(t)}</span>${w.txt || isRepeating(t) ? `<span class="vm-when${w.cls === 'late' ? ' late' : bucket(t) === 't' && !t.is_done ? ' today' : ''}">${w.txt}${repIcon(t)}</span>` : ''}</div>
         <div class="vm-crumb"><span class="dot" style="background:${c.dot}"></span><span>${esc(crumbText(t))}</span></div>
         ${subRow(t)}
       </div></div>`;
@@ -14878,6 +14890,18 @@ ${opts}</select>${I.down}</span>`;
     const item = btn.closest('[data-v-open]');
     const willBeDone = !t.is_done;
     if (willBeDone) doneLogAdd(t);
+    if (t.episodes?.list && willBeDone) { // série : on passe à l'épisode suivant au lieu de terminer
+      const e = t.episodes, nx = e.list[(e.i || 0) + 1];
+      if (nx) {
+        btn.classList.add('done'); item?.classList.add('is-done');
+        const ep = { ...e, i: (e.i || 0) + 1 }, title = `${e.show} ${nx.c}`;
+        Object.assign(t, { episodes: ep, title, due_date: nx.d || null, is_done: false, completed_at: null });
+        setTimeout(v2Render, 550);
+        const { error } = await sb.from('todos').update({ episodes: ep, title, due_date: t.due_date, is_done: false, completed_at: null }).eq('id', id);
+        if (error) { console.error(error); alertBubble('Erreur de sauvegarde.'); loadData(); }
+        return;
+      }
+    }
     if (t.repeat_rule && willBeDone) {
       const next = computeNextOccurrence(t.repeat_rule, t.due_date);
       if (next) {
