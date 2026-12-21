@@ -2175,6 +2175,16 @@
     width: 18px; height: 18px; border-radius: 5px; background: transparent; box-sizing: border-box; border: 1.5px solid var(--v-chk-ring, #C4C3BD); padding: 0;
     flex-shrink: 0; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background .15s ease;
   }
+  .v-epmag { display: block; font-size: .78em; font-weight: 500; color: var(--v-muted, #8a8a8e); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+  .td-mag { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin: 4px 0 12px; font-size: 13.5px; }
+  .td-mag a { color: inherit; text-decoration: none; }
+  .td-mag a:hover { text-decoration: underline; }
+  .td-mag-hd { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; font-weight: 700; margin-bottom: 6px; }
+  .td-mag-hd span { color: var(--muted); font-weight: 500; font-size: 12.5px; }
+  .td-mag-hd .td-mag-nx { margin-left: auto; color: var(--accent-manga-blue); font-weight: 600; }
+  .td-mag-row { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; border-top: 1px solid var(--line-soft); }
+  .td-mag-row b { font-weight: 600; white-space: nowrap; color: var(--muted); }
+  .td-mag-row.pause { opacity: .55; }
   .v-eplate { font-size: .82em; font-weight: 700; color: var(--danger); white-space: nowrap; }
   .v-chk:hover { background: color-mix(in srgb, var(--v-chk-ring, #C4C3BD) 22%, transparent); }
   /* zone de clic plus large que la case dessinée : un clic un peu à côté coche au lieu d'ouvrir la tâche */
@@ -4833,6 +4843,7 @@
 
 
 
+
 /* === MODE SOMBRE (généré par tools/dark-apply.py, ne pas modifier à la main) === */
   html[data-theme="dark"], html[data-theme="dark"] #v2, html[data-theme="dark"] #v2m {
     color-scheme: dark;
@@ -5005,6 +5016,7 @@ html[data-theme="dark"] .v-btn.primary { background: #f2f2f3; color: #111111; }
 html[data-theme="dark"] .v-btn.primary:hover { background: #f2f2f3; }
 html[data-theme="dark"] .v-filters { background: #242426; }
 html[data-theme="dark"] .v-chk { border: 1.5px solid var(--v-chk-ring, #2a2a2c); }
+html[data-theme="dark"] .v-epmag { color: var(--v-muted, #9a9aa0); }
 html[data-theme="dark"] .v-chk:hover { background: color-mix(in srgb, var(--v-chk-ring, #3a3a3c) 22%, transparent); }
 html[data-theme="dark"] .v-row:hover { background: #242426; }
 html[data-theme="dark"] .v-pill.prio { background: rgba(255,107,94,0.09); }
@@ -7402,6 +7414,18 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
     let host = ''; try { host = new URL(url).hostname.replace(/^www\./, ''); } catch (e) { host = url; }
     return `<a class="link-card" href="${escapeHtml(url)}" target="_blank" rel="noopener"><img src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(host)}&sz=64" alt="" loading="lazy"><span><b>${escapeHtml(host)}</b><small>${escapeHtml(url)}</small></span></a>`;
   }
+  // magazine suivi via l'API FuryoGang (episodes.mag) : dernier numéro paru et ses chapitres
+  function renderTdMag(sheet, record) {
+    const view = sheet.querySelector('[data-td-notes-view]'); if (!view) return;
+    let box = sheet.querySelector('[data-td-mag]');
+    const m = record?.episodes?.mag ? record.episodes : null;
+    if (!m?.last) { box?.remove(); return; }
+    if (!box) { box = document.createElement('div'); box.className = 'td-mag'; box.dataset.tdMag = ''; view.parentNode.insertBefore(box, view); }
+    const L = m.last, N = m.next;
+    const fd = iso => iso ? formatDateShort(iso) : '';
+    box.innerHTML = `<div class="td-mag-hd"><a href="${escapeHtml(L.lien || '#')}" target="_blank" rel="noopener">${escapeHtml(L.numero || 'Dernier numéro')}</a><span>${fd(L.date)}</span>${N?.date ? `<span class="td-mag-nx">Prochain ${fd(N.date)}${N.estime ? ' (estimé)' : ''}</span>` : ''}</div>`
+      + (L.series || []).map(x => `<div class="td-mag-row${x.s === 'Pause' ? ' pause' : ''}">${x.u ? `<a href="${escapeHtml(x.u)}" target="_blank" rel="noopener">${escapeHtml(x.t)}</a>` : `<span>${escapeHtml(x.t)}</span>`}<b>${x.s === 'Pause' ? '休載' : x.c != null ? '第' + x.c + '話' : ''}</b></div>`).join('');
+  }
   function renderTdNotes(sheet, notes) {
     const view = sheet.querySelector('[data-td-notes-view]');
     const edit = sheet.querySelector('[data-td-notes-edit]');
@@ -8509,6 +8533,7 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
     sheet.querySelector('[data-td-title]').value = record.title || '';
     tdTitleFit(sheet.querySelector('[data-td-title]'));
     renderTdNotes(sheet, record.notes);
+    renderTdMag(sheet, record);
 
     const cb = sheet.querySelector('[data-td-checkbox]');
     cb.className = 'checkbox' + (record.priority === 'high' ? ' p-high' : record.priority === 'med' ? ' p-med' : record.priority === 'low' ? ' p-low' : ' p-none') + (record.is_done ? ' done' : '');
@@ -11185,6 +11210,7 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
     if (window.claudeInbox) window.claudeInbox();
     if (window.pushAfterLoad) window.pushAfterLoad();
     if (window.epSync) window.epSync();
+    if (window.magSync) window.magSync();
   }
 
   // ================================================================
@@ -12993,9 +13019,43 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
     }
   };
   const epTitle = window.epTitle = (e, c) => e.fmt ? e.fmt.replace('{c}', c) : `${e.show} ${c}`; // titre de la tâche pour l'épisode c (fmt optionnel, ex. « … 第{c}話 »)
+  // magazines (episodes.mag = nom dans l'API FuryoGang) : date du prochain numéro + dernier numéro paru
+  window.magSync = async () => {
+    const ts = cachedTodos.filter(t => t.episodes?.mag && !t.is_done);
+    if (!ts.length || Date.now() - (+localStorage.getItem('magSyncAt') || 0) < 3 * 3600e3) return;
+    let d; try { const r = await fetch('https://furyogang.com/api/magazines-prochains'); if (!r.ok) return; d = await r.json(); } catch (e) { console.warn('FuryoGang', e); return; }
+    try { localStorage.setItem('magSyncAt', Date.now()); } catch (e) {}
+    const byName = new Map((d.magazines || []).map(m => [m.magazine, m]));
+    const groups = {}; ts.forEach(t => (groups[t.episodes.mag] ||= []).push(t));
+    let redraw = false;
+    for (const [name, list] of Object.entries(groups)) {
+      const m = byName.get(name); if (!m) continue;
+      const L = m.dernier ? { numero: m.dernier.numero || '', date: m.dernier.date || '', lien: m.dernier.lien || '', series: (m.dernier.series || []).map(x => ({ t: x.titreJp || x.serie, c: x.chapitre, s: x.statut, u: x.lecture || '' })) } : null;
+      const N = m.prochain ? { date: m.prochain.date, numero: m.prochain.numero || '', estime: !!m.prochain.estime } : null;
+      // la date annoncée (pas estimée) corrige la tâche du magazine qui tombe le plus près
+      let fix = null;
+      if (N?.date && !N.estime) {
+        const near = list.filter(t => t.due_date).sort((a, b) => Math.abs(Date.parse(a.due_date) - Date.parse(N.date)) - Math.abs(Date.parse(b.due_date) - Date.parse(N.date)))[0];
+        if (near && near.due_date !== N.date && Math.abs(Date.parse(near.due_date) - Date.parse(N.date)) <= 10 * 864e5) fix = near;
+      }
+      for (const t of list) {
+        const e = { ...t.episodes, last: L, next: N }, patch = {};
+        if (JSON.stringify(e) !== JSON.stringify(t.episodes)) patch.episodes = e;
+        if (t === fix) patch.due_date = N.date;
+        if (!Object.keys(patch).length) continue;
+        Object.assign(t, patch); redraw = true;
+        await sb.from('todos').update(patch).eq('id', t.id);
+      }
+    }
+    if (redraw && typeof v2Render === 'function') v2Render();
+  };
   // séries suivies (todos.episodes) : combien d'épisodes déjà sortis restent à prendre
   const epBehind = t => { const e = t.episodes; if (!e?.list || t.is_done) return 0; const today = todayISO(); return e.list.slice(e.i || 0).filter(x => x.d && x.d <= today).length; };
-  const epLate = t => { const n = epBehind(t); return n > 1 ? ` <span class="v-eplate">${n} épisodes en retard</span>` : ''; };
+  const epLate = t => {
+    const L = t.episodes?.mag && t.episodes.last;
+    if (L && !t.is_done) { const ch = (L.series || []).filter(x => x.s !== 'Pause' && x.c != null).map(x => `${x.t} ${x.c}`).join(' · '); return ` <span class="v-epmag">${esc(L.numero)}${ch ? ' — ' + esc(ch) : ''}</span>`; }
+    const n = epBehind(t); return n > 1 ? ` <span class="v-eplate">${n} épisodes en retard</span>` : '';
+  };
   const chk = t => `<button type="button" class="v-chk${t.is_done ? ' done' : ''}${PRIO_LBL[t.priority] ? ' p-' + t.priority : ''}" data-v-chk="${t.id}" aria-label="${t.is_done ? 'Rouvrir' : 'Terminer'} : ${esc(t.title)}">${I.check}</button>`;
 
   // ---------------- catégories de tâches (propres à chaque projet, partagées par ses pages) ----------------
