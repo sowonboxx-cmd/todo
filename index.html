@@ -7418,7 +7418,7 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
   function renderTdMag(sheet, record) {
     const view = sheet.querySelector('[data-td-notes-view]'); if (!view) return;
     let box = sheet.querySelector('[data-td-mag]');
-    const m = record?.episodes?.mag ? record.episodes : null;
+    const m = record?.episodes?.mag || record?.episodes?.serie ? record.episodes : null;
     if (!m?.last) { box?.remove(); return; }
     if (!box) { box = document.createElement('div'); box.className = 'td-mag'; box.dataset.tdMag = ''; view.parentNode.insertBefore(box, view); }
     const L = m.last, N = m.next;
@@ -13021,12 +13021,15 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
   const epTitle = window.epTitle = (e, c) => e.fmt ? e.fmt.replace('{c}', c) : `${e.show} ${c}`; // titre de la tâche pour l'épisode c (fmt optionnel, ex. « … 第{c}話 »)
   // magazines (episodes.mag = nom dans l'API FuryoGang) : date du prochain numéro + dernier numéro paru
   window.magSync = async () => {
-    const ts = cachedTodos.filter(t => t.episodes?.mag && !t.is_done);
+    const ts = cachedTodos.filter(t => (t.episodes?.mag || t.episodes?.serie) && !t.is_done);
     if (!ts.length || Date.now() - (+localStorage.getItem('magSyncAt') || 0) < 3 * 3600e3) return;
     let d; try { const r = await fetch('https://furyogang.com/api/magazines-prochains'); if (!r.ok) return; d = await r.json(); } catch (e) { console.warn('FuryoGang', e); return; }
     try { localStorage.setItem('magSyncAt', Date.now()); } catch (e) {}
     const byName = new Map((d.magazines || []).map(m => [m.magazine, m]));
-    const groups = {}; ts.forEach(t => (groups[t.episodes.mag] ||= []).push(t));
+    // une série suivie (episodes.serie) est traitée comme un magazine à une seule série
+    for (const x of d.series || []) if (!byName.has('serie:' + x.serie)) byName.set('serie:' + x.serie, { dernier: x.dernier ? { numero: x.dernier.numero, date: x.dernier.date, lien: x.dernier.lecture, series: [{ serie: x.serie, titreJp: x.titreJp, chapitre: x.dernier.chapitre, statut: 'Paru', lecture: x.dernier.lecture }] } : null, prochain: x.prochain });
+    const serKey = t => { const v = t.episodes.serie; const x = (d.series || []).find(y => y.serie === v || y.titreJp === v); return x ? 'serie:' + x.serie : null; };
+    const groups = {}; ts.forEach(t => { const k = t.episodes.mag || serKey(t); if (k) (groups[k] ||= []).push(t); });
     let redraw = false;
     for (const [name, list] of Object.entries(groups)) {
       const m = byName.get(name); if (!m) continue;
@@ -13052,7 +13055,8 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
   // séries suivies (todos.episodes) : combien d'épisodes déjà sortis restent à prendre
   const epBehind = t => { const e = t.episodes; if (!e?.list || t.is_done) return 0; const today = todayISO(); return e.list.slice(e.i || 0).filter(x => x.d && x.d <= today).length; };
   const epLate = t => {
-    const L = t.episodes?.mag && t.episodes.last;
+    const L = (t.episodes?.mag || t.episodes?.serie) && t.episodes.last;
+    if (L && !t.is_done && t.episodes.serie) return ` <span class="v-epmag">${esc(L.numero)}${L.date ? ' · ' + esc(formatDateShort(L.date)) : ''}</span>`;
     if (L && !t.is_done) { const ch = (L.series || []).filter(x => x.s !== 'Pause' && x.c != null).map(x => `${x.t} ${x.c}`).join(' · '); return ` <span class="v-epmag">${esc(L.numero)}${ch ? ' — ' + esc(ch) : ''}</span>`; }
     const n = epBehind(t); return n > 1 ? ` <span class="v-eplate">${n} épisodes en retard</span>` : '';
   };
