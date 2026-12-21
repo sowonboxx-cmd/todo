@@ -15192,7 +15192,7 @@ ${opts}</select>${I.down}</span>`;
       V.view = 'list'; LS.set('view', 'list'); V.dTab = 'all'; V.mTab = 'all'; LS.set('dtab', 'all');
       setFilter({ proj: d.vProj }); return;
     }
-    if (d.vPage) { const pg = M.pageById.get(d.vPage); if (V.page !== d.vPage && isLivresProj(pg?.project_id)) { V.view = 'list'; LS.set('view', 'list'); V.dTab = 'all'; V.mTab = 'all'; LS.set('dtab', 'all'); } setFilter(V.page === d.vPage ? {} : { page: d.vPage, proj: pg?.project_id }); return; }
+    if (d.vPage) { const pg = M.pageById.get(d.vPage); if (V.page !== d.vPage) { /* ouvrir une page : comme un projet, tout voir en liste */ V.view = 'list'; LS.set('view', 'list'); V.dTab = 'all'; V.mTab = 'all'; LS.set('dtab', 'all'); } setFilter(V.page === d.vPage ? {} : { page: d.vPage, proj: pg?.project_id }); return; }
     if (d.vFavtodo) { closeDrawer(); openTaskSheet(container(), d.vFavtodo); return; }
     if (d.vTogglecat) {
       const id = d.vTogglecat;
