@@ -12945,6 +12945,33 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
   // animés suivis via AniList (episodes.al) : au plus toutes les 6 h, on relit le calendrier de diffusion
   // et on corrige les dates (pause, épisode repoussé), on ajoute les nouveaux épisodes annoncés
   window.epSync = async () => {
+    // séries avec une page Wikipédia (episodes.wiki) : on relit les tableaux d'épisodes (dates annoncées au fur et à mesure)
+    const tw = cachedTodos.filter(t => t.episodes?.wiki && !t.is_done && Date.now() - (t.episodes.sync || 0) > 6 * 3600e3);
+    for (const t of tw) {
+      try {
+        const r = await fetch(`https://en.wikipedia.org/w/api.php?action=parse&page=${encodeURIComponent(t.episodes.wiki)}&prop=wikitext&format=json&formatversion=2&origin=*`);
+        if (!r.ok) continue;
+        const w = (await r.json())?.parse?.wikitext || '';
+        const e = JSON.parse(JSON.stringify(t.episodes)), off = +e.off || 0, season = +e.season || 0;
+        const byO = new Map(e.list.filter(x => x.o).map(x => [+x.o, x]));
+        w.split(/\{\{\s*Episode list/i).slice(1).forEach(ch => {
+          const g = k => (ch.match(new RegExp('\\|\\s*' + k + '\\s*=\\s*([^\\n]*)', 'i')) || [])[1] || '';
+          const o = parseInt(g('EpisodeNumber'), 10), n2 = parseInt(g('EpisodeNumber2'), 10);
+          const dm = (g('OriginalAirDate') || g('ReleaseDate') || g('AirDate')).match(/(\d{4})\|(\d{1,2})\|(\d{1,2})/);
+          if (!o || !dm) return;
+          const d = new Date(Date.UTC(+dm[1], +dm[2] - 1, +dm[3]) + off * 864e5).toISOString().slice(0, 10);
+          const x = byO.get(o);
+          if (x) x.d = d;
+          else if (season && n2 && o > Math.max(...byO.keys(), 0)) { const y = { c: `S${String(season).padStart(2, '0')}E${String(n2).padStart(2, '0')}`, d, o }; e.list.push(y); byO.set(o, y); }
+        });
+        e.sync = Date.now();
+        const cur = e.list[e.i || 0], patch = { episodes: e };
+        if (cur?.d && cur.d !== t.due_date) patch.due_date = cur.d;
+        Object.assign(t, patch);
+        await sb.from('todos').update(patch).eq('id', t.id);
+        if (patch.due_date && typeof v2Render === 'function') v2Render();
+      } catch (err) { console.warn('Wikipédia', err); }
+    }
     const ts = cachedTodos.filter(t => t.episodes?.al && !t.is_done && Date.now() - (t.episodes.sync || 0) > 6 * 3600e3);
     for (const t of ts) {
       try {
