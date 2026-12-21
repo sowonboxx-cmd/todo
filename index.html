@@ -3432,7 +3432,8 @@
   .lb-tools .v-seg button svg { width: 14px; height: 14px; margin-right: 4px; vertical-align: -2px; }
   .lb-tools .v-seg small { color: #a3a3a3; }
   .lb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 18px 16px; padding-bottom: 30px; }
-  .lb-grid > .lb-card { content-visibility: auto; contain-intrinsic-size: auto 290px; } /* les cartes hors écran ne sont ni dessinées ni leurs couvertures chargées */
+  .lb-grid > .lb-card { content-visibility: auto; contain-intrinsic-size: auto 290px; }
+  .lb-allg > .lb-allc { content-visibility: auto; contain-intrinsic-size: auto 300px; } /* les cartes hors écran ne sont ni dessinées ni leurs couvertures chargées */
   .lb-card { display: block; text-align: left; background: none; border: none; padding: 0; cursor: pointer; color: inherit; min-width: 0; }
   .lb-cvw { position: relative; }
   .lb-cv { aspect-ratio: 2/3; border-radius: 10px; background-size: cover; background-position: center; background-color: #EBEBE8; box-shadow: 0 2px 8px rgba(0,0,0,.12); display: flex; align-items: flex-end; padding: 10px; transition: transform .15s; }
@@ -4851,6 +4852,7 @@
 
 
   html[data-theme="dark"] body .v-quick .v-quick-wide, html[data-theme="dark"] body .v-quick .v-quick-wide:hover { background: #f2f2f3; color: #111111; }
+
 
 /* === MODE SOMBRE (généré par tools/dark-apply.py, ne pas modifier à la main) === */
   html[data-theme="dark"], html[data-theme="dark"] #v2, html[data-theme="dark"] #v2m {
@@ -17421,7 +17423,18 @@ ${opts}</select>${I.down}</span>`;
   const lbReg = vs => vs.filter(v => !lbHS(v));
   // couvertures dont l'adresse d'origine a disparu (ancien site d'Akita Shoten) : servies par le relais d'images de FuryoGang
   const lbImg = u => /^https?:\/\/(www\.)?akitashoten\.co\.jp\//.test(u || '') ? 'https://furyogang.com/api/couv?u=' + encodeURIComponent(u) : (u || '');
+  // vignette légère pour les grilles et listes : les scans et les grandes images (jusqu'à 1 Mo) ralentissaient tout l'affichage
+  const lbThumb = u => {
+    u = lbImg(u);
+    const sb = u.match(/^(https:\/\/[a-z0-9]+\.supabase\.co)\/storage\/v1\/object\/public\/(.+)$/);
+    if (sb) return `${sb[1]}/storage/v1/render/image/public/${sb[2]}?width=400&quality=72`;
+    if (/media-amazon\.com\/images\/I\//.test(u)) return u.replace(/\._[A-Z]{2}\d+_\./, '._SL500_.');
+    if (/furyogang\.com\/api\/couv/.test(u)) return /[?&]w=\d+/.test(u) ? u.replace(/([?&]w=)\d+/, '$1400') : u + '&w=400';
+    return u;
+  };
+  const lbImgFull = lbImg;
   function lbCover(s, v, cls = '') {
+    const lbImg = cls === 'big' ? lbImgFull : lbThumb; // grande image seulement dans la fiche
     if (v) {
       const url = v.cover_url || (+v.number === 1 ? s?.cover_url : '');
       return url ? `<div class="lb-cv ${cls}" style="background-image:url('${esc(lbImg(url))}')"></div>`
