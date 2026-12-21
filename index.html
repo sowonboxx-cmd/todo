@@ -8753,7 +8753,7 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
 
       if (record?.episodes?.list && willBeDone && record.episodes.list[(record.episodes.i || 0) + 1]) { // série : épisode suivant
         const e = record.episodes, nx = e.list[(e.i || 0) + 1];
-        await saveRecordField(sheet, { episodes: { ...e, i: (e.i || 0) + 1 }, title: `${e.show} ${nx.c}`, due_date: nx.d || null, is_done: false, completed_at: null });
+        await saveRecordField(sheet, { episodes: { ...e, i: (e.i || 0) + 1 }, title: window.epTitle(e, nx.c), due_date: nx.d || null, is_done: false, completed_at: null });
         const ti = sheet.querySelector('[data-td-title]'); if (ti) { ti.value = record.title; tdTitleFit(ti); }
         updateDueLabelFromCache(sheet); updateGlobalRemainingCount(); refreshProjectBlocks(); loadData();
         return;
@@ -12992,6 +12992,7 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
       } catch (err) { console.warn('AniList', err); }
     }
   };
+  const epTitle = window.epTitle = (e, c) => e.fmt ? e.fmt.replace('{c}', c) : `${e.show} ${c}`; // titre de la tâche pour l'épisode c (fmt optionnel, ex. « … 第{c}話 »)
   // séries suivies (todos.episodes) : combien d'épisodes déjà sortis restent à prendre
   const epBehind = t => { const e = t.episodes; if (!e?.list || t.is_done) return 0; const today = todayISO(); return e.list.slice(e.i || 0).filter(x => x.d && x.d <= today).length; };
   const epLate = t => { const n = epBehind(t); return n > 1 ? ` <span class="v-eplate">${n} épisodes en retard</span>` : ''; };
@@ -14945,7 +14946,7 @@ ${opts}</select>${I.down}</span>`;
       const e = t.episodes, nx = e.list[(e.i || 0) + 1];
       if (nx) {
         btn.classList.add('done'); item?.classList.add('is-done');
-        const ep = { ...e, i: (e.i || 0) + 1 }, title = `${e.show} ${nx.c}`;
+        const ep = { ...e, i: (e.i || 0) + 1 }, title = epTitle(e, nx.c);
         Object.assign(t, { episodes: ep, title, due_date: nx.d || null, is_done: false, completed_at: null });
         setTimeout(v2Render, 550);
         const { error } = await sb.from('todos').update({ episodes: ep, title, due_date: t.due_date, is_done: false, completed_at: null }).eq('id', id);
