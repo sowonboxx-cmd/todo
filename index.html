@@ -2038,6 +2038,8 @@
   .v-quick button:hover { background: #EAE9E5; }
   .v-quick .v-quick-wide { grid-column: span 2; flex-direction: row; align-items: center; }
   .v-quick button.on { background: var(--v-chip); }
+  .v-quick .v-quick-wide, .v-quick .v-quick-wide:hover { background: #1f1f1f; color: #fff; }
+  .v-quick .v-quick-wide:hover { opacity: .88; }
   .v-quick svg { width: 17px; height: 17px; }
   .v-side-label {
     display: flex; align-items: center; justify-content: space-between;
@@ -4846,6 +4848,8 @@
 
 
 
+
+  html[data-theme="dark"] body .v-quick .v-quick-wide, html[data-theme="dark"] body .v-quick .v-quick-wide:hover { background: #f2f2f3; color: #111111; }
 /* === MODE SOMBRE (généré par tools/dark-apply.py, ne pas modifier à la main) === */
   html[data-theme="dark"], html[data-theme="dark"] #v2, html[data-theme="dark"] #v2m {
     color-scheme: dark;
@@ -5009,6 +5013,7 @@ html[data-theme="dark"] .v-sync { background: #242426; }
 html[data-theme="dark"] #v2 .v-sync:hover { background: #2c2c2e; }
 html[data-theme="dark"] .v-sync:active { background: #3f4642; }
 html[data-theme="dark"] .v-quick button:hover { background: #2c2c2e; }
+html[data-theme="dark"] .v-quick .v-quick-wide, html[data-theme="dark"] .v-quick .v-quick-wide:hover { background: #f2f2f3; color: #111111; }
 html[data-theme="dark"] .v-cat-btn:hover { background: rgba(28,28,30,0.6); }
 html[data-theme="dark"] .v-page:hover { background: rgba(28,28,30,0.6); }
 html[data-theme="dark"] .v-page.on { background: rgba(28,28,30,0.85); }
@@ -13561,7 +13566,7 @@ ${opts}</select>${I.down}</span>`;
     const n = advCount();
     return `<button type="button" class="v-btn${V.showFilters ? ' on' : ''}" data-v-togglefilters aria-expanded="${V.showFilters}">${I.sliders}Filtres avancés${n ? ` <span class="v-badge">${n}</span>` : ''}</button>`;
   }
-  const newBtnHtml = () => `<button type="button" class="v-btn primary" data-v-new>${I.plus}Nouvelle tâche</button>`;
+  const newBtnHtml = () => ''; // « Nouvelle tâche » n'est plus que dans la barre de gauche (bouton plein)
 
   // ---------------- sidebar (desktop + tiroir mobile) ----------------
   // icône par page, choisie d'après son nom (comme dans la maquette validée)
