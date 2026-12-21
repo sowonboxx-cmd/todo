@@ -3269,12 +3269,12 @@
     .td-sidebar-count { font-size: 12.5px; color: #8b8b8b; margin-left: 4px; }
     html.td-side-open #v2 { padding-right: calc(min(500px, 42vw) + 32px); }
     /* aperçu centré (style Notion) : grande fenêtre au centre */
-    html.td-center-mode [data-task-sheet] { width: min(980px, 80vw); max-width: none; height: 90vh; max-height: 90vh; padding: 0 56px 40px; }
+    html.td-center-mode [data-task-sheet] { width: min(780px, 70vw); max-width: none; height: 84vh; max-height: 84vh; padding: 0 44px 32px; }
     html.td-center-mode [data-task-sheet] .sheet-handle { display: none; }
-    html.td-center-mode .td-sidebar { display: flex; align-items: center; gap: 6px; position: sticky; top: 0; z-index: 5; background: var(--card, #fff); margin: 0 -56px 18px; padding: 14px 20px 12px; border-bottom: 1px solid #EFEEEA; }
+    html.td-center-mode .td-sidebar { display: flex; align-items: center; gap: 6px; position: sticky; top: 0; z-index: 5; background: var(--card, #fff); margin: 0 -44px 16px; padding: 14px 20px 12px; border-bottom: 1px solid #EFEEEA; }
     html.td-center-mode .td-sidebar .ic-flat-btn { width: 34px; height: 34px; border-radius: 10px; }
     html.td-center-mode .td-sidebar .ic-flat-btn svg { width: 16px; height: 16px; }
-    html.td-center-mode [data-task-sheet] .td-title-input { font-size: 30px; }
+    html.td-center-mode [data-task-sheet] .td-title-input { font-size: 26px; }
     html.td-center-mode [data-task-sheet] .td-images .td-img-thumb { width: 160px; height: 160px; }
     /* aperçu centré : tout un peu plus gros (sauf le titre, déjà grand) */
     html.td-center-mode .td-sidebar .ic-flat-btn { width: 40px; height: 40px; border-radius: 11px; }
@@ -3316,12 +3316,13 @@
     html.td-center-mode [data-task-sheet] .td-subtask-row .checkbox:hover { background: #D9D8D2; }
     html.td-center-mode [data-task-sheet] .td-subtask-row .checkbox.done { background: var(--v-green, #2F9E5B); }
     html.td-center-mode [data-task-sheet] .td-subtask-row .checkbox.done::after { font-size: 13px; font-weight: 700; }
-    html.td-center-mode .cz-pp { top: 5vh; bottom: 5vh; right: auto; left: 50%; width: min(900px, 78vw); transform: translateX(-50%); border-radius: 20px; }
-    html.td-center-mode .cz-pp-body { padding: 18px 48px 40px; }
-    html.td-center-mode .cz-pp-bd { background: rgba(24,24,22,.38); }
-    html.td-center-mode .cz-page.open { inset: 4vh 0 0 0; margin: 0 auto; width: min(1200px, 88vw); height: 92vh; border-radius: 20px; box-shadow: 0 30px 80px rgba(0,0,0,.25); }
-    html.td-center-mode .cz-page-top { border-radius: 20px 20px 0 0; }
-    html.td-center-mode.cz-page-open body::after { content: ''; position: fixed; inset: 0; background: rgba(24,24,22,.38); z-index: 1499; }
+    /* cuisine : toujours au centre sur ordi, quel que soit le mode d'ouverture des tâches */
+    html .cz-pp { top: 7vh; bottom: 7vh; right: auto; left: 50%; width: min(720px, 70vw); transform: translateX(-50%); border-radius: 20px; box-shadow: 0 30px 80px rgba(0,0,0,.25); }
+    html .cz-pp-body { padding: 18px 40px 32px; }
+    html .cz-pp-bd { background: rgba(24,24,22,.38); }
+    html .cz-page.open { inset: 6vh 0 0 0; margin: 0 auto; width: min(1000px, 80vw); height: 88vh; border-radius: 20px; box-shadow: 0 30px 80px rgba(0,0,0,.25); }
+    html .cz-page-top { border-radius: 20px 20px 0 0; }
+    html.cz-page-open body::after { content: ''; position: fixed; inset: 0; background: rgba(24,24,22,.38); z-index: 1499; }
 
     /* liste plus étroite quand la tâche est ouverte à droite : on garde Tâche, Catégorie, Échéance */
     html.td-side-open .v-table { min-width: 0; }
@@ -4850,6 +4851,7 @@
 
 
   html[data-theme="dark"] body .v-quick .v-quick-wide, html[data-theme="dark"] body .v-quick .v-quick-wide:hover { background: #f2f2f3; color: #111111; }
+
 /* === MODE SOMBRE (généré par tools/dark-apply.py, ne pas modifier à la main) === */
   html[data-theme="dark"], html[data-theme="dark"] #v2, html[data-theme="dark"] #v2m {
     color-scheme: dark;
