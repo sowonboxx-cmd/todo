@@ -11184,6 +11184,7 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
     if (typeof v2Render === 'function') v2Render();
     if (window.claudeInbox) window.claudeInbox();
     if (window.pushAfterLoad) window.pushAfterLoad();
+    if (window.epSync) window.epSync();
   }
 
   // ================================================================
@@ -12941,6 +12942,29 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
     const pct = Math.round((s.d / s.n) * 100);
     return `<div class="v-subrow"><span class="v-bar"><span style="width:${pct}%"></span></span><small>${s.d}/${s.n}</small></div>`;
   }
+  // animés suivis via AniList (episodes.al) : au plus toutes les 6 h, on relit le calendrier de diffusion
+  // et on corrige les dates (pause, épisode repoussé), on ajoute les nouveaux épisodes annoncés
+  window.epSync = async () => {
+    const ts = cachedTodos.filter(t => t.episodes?.al && !t.is_done && Date.now() - (t.episodes.sync || 0) > 6 * 3600e3);
+    for (const t of ts) {
+      try {
+        const r = await fetch('https://graphql.anilist.co', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ query: `{Media(id:${+t.episodes.al},type:ANIME){airingSchedule(notYetAired:true,perPage:50){nodes{episode airingAt}}}}` }) });
+        if (!r.ok) continue;
+        const nodes = (await r.json())?.data?.Media?.airingSchedule?.nodes || [];
+        const off = +t.episodes.off || 0;
+        const day = sec => new Date(sec * 1000 + off * 864e5).toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' });
+        const e = JSON.parse(JSON.stringify(t.episodes)), byC = new Map(e.list.map(x => [String(x.c), x]));
+        nodes.forEach(n => { const c = String(n.episode), d = day(n.airingAt), x = byC.get(c); if (x) x.d = d; else if (+c > +(e.list.at(-1)?.c || 0)) { const y = { c, d }; e.list.push(y); byC.set(c, y); } });
+        e.sync = Date.now();
+        const cur = e.list[e.i || 0], patch = { episodes: e };
+        if (cur?.d && cur.d !== t.due_date) patch.due_date = cur.d;
+        Object.assign(t, patch);
+        await sb.from('todos').update(patch).eq('id', t.id);
+        if (patch.due_date && typeof v2Render === 'function') v2Render();
+      } catch (err) { console.warn('AniList', err); }
+    }
+  };
   // séries suivies (todos.episodes) : combien d'épisodes déjà sortis restent à prendre
   const epBehind = t => { const e = t.episodes; if (!e?.list || t.is_done) return 0; const today = todayISO(); return e.list.slice(e.i || 0).filter(x => x.d && x.d <= today).length; };
   const epLate = t => { const n = epBehind(t); return n > 1 ? ` <span class="v-eplate">${n} épisodes en retard</span>` : ''; };
