@@ -13022,9 +13022,9 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
   // magazines (episodes.mag = nom dans l'API FuryoGang) : date du prochain numéro + dernier numéro paru
   window.magSync = async () => {
     const ts = cachedTodos.filter(t => (t.episodes?.mag || t.episodes?.serie) && !t.is_done);
-    if (!ts.length || Date.now() - (+localStorage.getItem('magSyncAt') || 0) < 3 * 3600e3) return;
+    if (!ts.length || Date.now() - (+localStorage.getItem('magSyncAt2') || 0) < 3 * 3600e3) return;
     let d; try { const r = await fetch('https://furyogang.com/api/magazines-prochains'); if (!r.ok) return; d = await r.json(); } catch (e) { console.warn('FuryoGang', e); return; }
-    try { localStorage.setItem('magSyncAt', Date.now()); } catch (e) {}
+    try { localStorage.setItem('magSyncAt2', Date.now()); } catch (e) {}
     const byName = new Map((d.magazines || []).map(m => [m.magazine, m]));
     // une série suivie (episodes.serie) est traitée comme un magazine à une seule série
     for (const x of d.series || []) if (!byName.has('serie:' + x.serie)) byName.set('serie:' + x.serie, { dernier: x.dernier ? { numero: x.dernier.numero, date: x.dernier.date, lien: x.dernier.lecture, series: [{ serie: x.serie, titreJp: x.titreJp, chapitre: x.dernier.chapitre, statut: 'Paru', lecture: x.dernier.lecture }] } : null, prochain: x.prochain });
