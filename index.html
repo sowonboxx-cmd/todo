@@ -2182,6 +2182,7 @@
   .td-mag-hd { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; font-weight: 700; margin-bottom: 6px; }
   .td-mag-hd span { color: var(--muted); font-weight: 500; font-size: 12.5px; }
   .td-mag-hd .td-mag-nx { margin-left: auto; color: var(--accent-manga-blue); font-weight: 600; }
+  .td-mag-sub { font-size: 11.5px; color: var(--muted); margin: -2px 0 4px; }
   .td-mag-row { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; border-top: 1px solid var(--line-soft); }
   .td-mag-row b { font-weight: 600; white-space: nowrap; color: var(--muted); }
   .td-mag-row.pause { opacity: .55; }
@@ -4844,6 +4845,7 @@
 
 
 
+
 /* === MODE SOMBRE (généré par tools/dark-apply.py, ne pas modifier à la main) === */
   html[data-theme="dark"], html[data-theme="dark"] #v2, html[data-theme="dark"] #v2m {
     color-scheme: dark;
@@ -7423,7 +7425,8 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
     if (!box) { box = document.createElement('div'); box.className = 'td-mag'; box.dataset.tdMag = ''; view.parentNode.insertBefore(box, view); }
     const L = m.last, N = m.next;
     const fd = iso => iso ? formatDateShort(iso) : '';
-    box.innerHTML = `<div class="td-mag-hd"><a href="${escapeHtml(L.lien || '#')}" target="_blank" rel="noopener">${escapeHtml(L.numero || 'Dernier numéro')}</a><span>${fd(L.date)}</span>${N?.date ? `<span class="td-mag-nx">Prochain ${fd(N.date)}${N.estime ? ' (estimé)' : ''}</span>` : ''}</div>`
+    box.innerHTML = `<div class="td-mag-hd"><a href="${escapeHtml(L.lien || '#')}" target="_blank" rel="noopener">${escapeHtml(L.numero || 'Dernier numéro')}</a><span>${record.episodes.serie ? 'sorti' : 'paru'} le ${fd(L.date)}</span>${N?.date ? `<span class="td-mag-nx">Prochain ${record.episodes.serie ? 'chapitre' : 'numéro'} : ${fd(N.date)}${N.estime ? ' (estimé)' : ''}</span>` : ''}</div>`
+      + `<div class="td-mag-sub">${record.episodes.serie ? 'Dernier chapitre sorti' : 'Chapitres de ce numéro, déjà parus'}</div>`
       + (L.series || []).map(x => `<div class="td-mag-row${x.s === 'Pause' ? ' pause' : ''}">${x.u ? `<a href="${escapeHtml(x.u)}" target="_blank" rel="noopener">${escapeHtml(x.t)}</a>` : `<span>${escapeHtml(x.t)}</span>`}<b>${x.s === 'Pause' ? '休載' : x.c != null ? '第' + x.c + '話' : ''}</b></div>`).join('');
   }
   function renderTdNotes(sheet, notes) {
