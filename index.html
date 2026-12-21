@@ -2198,6 +2198,8 @@
   .err-box svg { width: 12px; height: 12px; }
   .err-it.done .err-t { text-decoration: line-through; color: var(--faint); }
   .err-t { flex: 1; min-width: 0; }
+  .err-open { border: none; background: none; padding: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+  .err-open:hover { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--faint); }
   .err-src { font-size: 11.5px; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 45%; }
   .err-x { width: 26px; height: 26px; border: 0; background: none; color: var(--faint); border-radius: 7px; display: grid; place-items: center; cursor: pointer; padding: 0; flex: none; }
   .err-x svg { width: 14px; height: 14px; }
@@ -4899,6 +4901,9 @@
 
 
   html[data-theme="dark"] body .err-add.main, html[data-theme="dark"] body .err-pk-ft .ok { background: #f2f2f3; color: #111; }
+
+
+
 /* === MODE SOMBRE (généré par tools/dark-apply.py, ne pas modifier à la main) === */
   html[data-theme="dark"], html[data-theme="dark"] #v2, html[data-theme="dark"] #v2m {
     color-scheme: dark;
@@ -7494,13 +7499,15 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
     if (!record?.errands?.on || sheet.dataset.recordKind === 'subtask') { box?.remove(); return; }
     if (!box) { box = document.createElement('div'); box.className = 'td-err'; box.dataset.tdErr = ''; view.parentNode.insertBefore(box, view); }
     const items = record.errands.items || [];
+    window.czApi?.ensure();
     const [d, n] = window.errProgress(record);
     const row = (x, i) => {
       const done = errDone(x), t = x.k === 't' ? errTask(x.id) : null;
-      const name = x.k === 'p' ? x.n : (t ? t.title : 'Tâche supprimée');
-      const src = x.k === 'p' ? escapeHtml(x.c || 'Courses') : escapeHtml(t ? errCrumb(t) : '');
+      const lp = x.k === 'p' ? window.czApi?.prod(x.id) : null;
+      const name = x.k === 'p' ? (lp?.name || x.n) : (t ? t.title : 'Tâche supprimée');
+      const src = x.k === 'p' ? escapeHtml(lp?.kind || x.c || 'Courses') : escapeHtml(t ? errCrumb(t) : '');
       const subs = t ? cachedSubtasks.filter(s => s.todo_id === t.id && !s.is_archived).sort((a, b) => (a.position || 0) - (b.position || 0)) : [];
-      return `<div class="err-it${done ? ' done' : ''}"><button type="button" class="err-box${done ? ' on' : ''}" data-err-tog="${i}" aria-label="${done ? 'Décocher' : 'Cocher'} ${escapeHtml(name)}">${done ? ERR_CHK : ''}</button><span class="err-t">${escapeHtml(name)}</span><span class="err-src">${src}</span><button type="button" class="err-x" data-err-rm="${i}" aria-label="Retirer de la liste">${ERR_X}</button></div>`
+      return `<div class="err-it${done ? ' done' : ''}"><button type="button" class="err-box${done ? ' on' : ''}" data-err-tog="${i}" aria-label="${done ? 'Décocher' : 'Cocher'} ${escapeHtml(name)}">${done ? ERR_CHK : ''}</button>${x.k === 'p' ? `<button type="button" class="err-t err-open" data-err-open="${x.id}">${escapeHtml(name)}</button>` : `<span class="err-t">${escapeHtml(name)}</span>`}<span class="err-src">${src}</span><button type="button" class="err-x" data-err-rm="${i}" aria-label="Retirer de la liste">${ERR_X}</button></div>`
         + (subs.length ? `<div class="err-subs">${subs.map(s => `<div class="err-it sm${s.is_done ? ' done' : ''}"><button type="button" class="err-box${s.is_done ? ' on' : ''}" data-err-sub="${s.id}" aria-label="Cocher ${escapeHtml(s.title)}">${s.is_done ? ERR_CHK : ''}</button><span class="err-t">${escapeHtml(s.title)}</span></div>`).join('')}</div>` : '');
     };
     const sec = (k, title) => { const li = items.map((x, i) => [x, i]).filter(([x]) => x.k === k); return li.length ? `<div class="err-sec">${title}<span>${li.length}</span></div>${li.map(([x, i]) => row(x, i)).join('')}` : ''; };
@@ -7571,11 +7578,12 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
     if (!window.matchMedia('(max-width: 899px)').matches) box.querySelector('[data-errp-q]').focus();
   }
   document.addEventListener('click', async e => {
-    const el = e.target.closest('[data-err-tog], [data-err-rm], [data-err-add], [data-err-sub]'); if (!el) return;
+    const el = e.target.closest('[data-err-tog], [data-err-rm], [data-err-add], [data-err-sub], [data-err-open]'); if (!el) return;
     const sheet = el.closest('[data-task-sheet]'); if (!sheet) return;
     e.preventDefault(); e.stopPropagation();
     const rec = errRec(sheet); if (!rec?.errands) return;
     const items = [...(rec.errands.items || [])];
+    if (el.dataset.errOpen) { window.czApi?.open(el.dataset.errOpen); return; }
     if (el.dataset.errAdd) { errPicker(sheet, el.dataset.errAdd); return; }
     if (el.dataset.errRm != null) { items.splice(+el.dataset.errRm, 1); await errSave(sheet, { ...rec.errands, items }); return; }
     if (el.dataset.errSub) {
@@ -7597,6 +7605,14 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
       if (typeof window.v2Render === 'function') window.v2Render();
     }
   }, true);
+  document.addEventListener('cz-changed', () => {
+    const sheet = document.querySelector('[data-task-sheet]'); const rec = sheet && errRec(sheet);
+    if (!rec?.errands?.on) return;
+    renderTdErr(sheet, rec);
+    let ch = false;
+    const items = (rec.errands.items || []).map(x => { const p = x.k === 'p' && window.czApi?.prod(x.id); if (p && (p.name !== x.n || (p.kind && p.kind !== x.c))) { ch = true; return { ...x, n: p.name, c: p.kind || x.c }; } return x; });
+    if (ch) { rec.errands = { ...rec.errands, items }; sb.from('todos').update({ errands: rec.errands }).eq('id', rec.id); }
+  });
   // magazine suivi via l'API FuryoGang (episodes.mag) : dernier numéro paru et ses chapitres
   function renderTdMag(sheet, record) {
     const view = sheet.querySelector('[data-td-notes-view]'); if (!view) return;
@@ -15853,6 +15869,14 @@ ${opts}</select>${I.down}</span>`;
   const czById = id => CZ.recipes.find(r => r.id === id);
   const czProd = id => CZ.products.find(p => p.id === id);
   const czLive = () => CZ.products.filter(p => !p.is_archived);
+  // accès depuis Running errands : nom à jour et ouverture de la fiche produit
+  // Échap ferme d'abord la fiche produit (ouverte par-dessus une tâche, par exemple)
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && czPPid && czPP.classList.contains('open') && !document.querySelector('.cz-modal-bd:not([hidden])')) { e.stopImmediatePropagation(); czCloseProduct(); } }, true);
+  window.czApi = {
+    prod: id => CZ.loaded ? czProd(id) : null,
+    ensure() { if (!CZ.loaded && !CZ.loading) czLoad(); },
+    async open(id) { if (!CZ.loaded) { if (!CZ.loading) await czLoad(); else while (CZ.loading) await new Promise(r => setTimeout(r, 100)); } czOpenProduct(id); },
+  };
   const czByName = (a, b) => a.name.localeCompare(b.name, 'fr', { sensitivity: 'base' });
   function czGrad(name) { let h = 0; for (const c of name || '') h = (h * 31 + c.charCodeAt(0)) >>> 0; return `linear-gradient(135deg,${CZ_GRAD[h % CZ_GRAD.length]})`; }
   function czSrc(url) {
@@ -15882,6 +15906,7 @@ ${opts}</select>${I.down}</span>`;
     CZ.err = null; CZ.loaded = true;
     CZ.products = p.data || []; CZ.recipes = r.data || []; CZ.items = i.data || [];
     v2Render();
+    document.dispatchEvent(new Event('cz-changed'));
     if (CZ.open) czRenderPage();
     // colonnes Cuisine v2 absentes (quantités, couverture, description) : la fonction serveur les ajoute elle-même, une fois
     if (!CZ.migTried && !(CZ.recipes[0] && 'media' in CZ.recipes[0])) {
@@ -16042,6 +16067,7 @@ ${opts}</select>${I.down}</span>`;
     await czUpd('cuisine_products', id, { to_buy: p.to_buy });
   }
   function czRefreshAll() {
+    document.dispatchEvent(new Event('cz-changed'));
     if (czPPid && czPP.classList.contains('open')) czRenderProduct();
     if (V.space !== 'cuisine') { if (CZ.open) czRenderPage(); return; }
     document.querySelectorAll('.cz-tabs').forEach(t => { t.outerHTML = czTabsHtml(); });
