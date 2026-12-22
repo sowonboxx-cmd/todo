@@ -13224,10 +13224,28 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
   // magazines (episodes.mag = nom dans l'API FuryoGang) : date du prochain numéro + dernier numéro paru
   window.magSync = async () => {
     const ts = cachedTodos.filter(t => (t.episodes?.mag || t.episodes?.serie) && !t.is_done);
-    if (!ts.length || Date.now() - (+localStorage.getItem('magSyncAt2') || 0) < 3 * 3600e3) return;
+    if (!ts.length || Date.now() - (+localStorage.getItem('magSyncAt3') || 0) < 3600e3) return;
     let d; try { const r = await fetch('https://furyogang.com/api/magazines-prochains'); if (!r.ok) return; d = await r.json(); } catch (e) { console.warn('FuryoGang', e); return; }
-    try { localStorage.setItem('magSyncAt2', Date.now()); } catch (e) {}
+    try { localStorage.setItem('magSyncAt3', Date.now()); } catch (e) {}
     const byName = new Map((d.magazines || []).map(m => [m.magazine, m]));
+    // l'API ne renvoie parfois que « series » : on reconstruit chaque magazine à partir de ses séries
+    const bySer = {}; for (const x of d.series || []) if (x.magazine) (bySer[x.magazine] ||= []).push(x);
+    for (const [mag, xs] of Object.entries(bySer)) {
+      if (byName.has(mag)) continue;
+      const lastDate = xs.map(x => x.dernier?.date || '').sort().pop(); if (!lastDate) continue;
+      const inIssue = xs.filter(x => x.dernier?.date === lastDate);
+      const due = x => x.dernier?.date && x.rythmeJours && Date.parse(x.dernier.date) + x.rythmeJours * 864e5 <= Date.parse(lastDate) + 3 * 864e5;
+      const paused = xs.filter(x => !inIssue.includes(x) && due(x));
+      const nexts = xs.map(x => x.prochain).filter(n => n?.date && n.date > lastDate);
+      const firm = nexts.filter(n => !n.estime).sort((a, b) => a.date < b.date ? -1 : 1)[0];
+      const est = nexts.sort((a, b) => a.date < b.date ? -1 : 1)[0];
+      byName.set(mag, {
+        dernier: { date: lastDate, numero: inIssue[0].dernier.numero || '', lien: '', series: [
+          ...inIssue.map(x => ({ serie: x.serie, titreJp: x.titreJp, chapitre: x.dernier.chapitre, statut: 'Paru', lecture: x.dernier.lecture || '' })),
+          ...paused.map(x => ({ serie: x.serie, titreJp: x.titreJp, chapitre: null, statut: 'Pause', lecture: x.dernier.lecture || '' })) ] },
+        prochain: firm || est ? { date: (firm || est).date, estime: !firm } : null, derive: true,
+      });
+    }
     // une série suivie (episodes.serie) est traitée comme un magazine à une seule série
     for (const x of d.series || []) if (!byName.has('serie:' + x.serie)) byName.set('serie:' + x.serie, { dernier: x.dernier ? { numero: x.dernier.numero, date: x.dernier.date, lien: x.dernier.lecture, series: [{ serie: x.serie, titreJp: x.titreJp, chapitre: x.dernier.chapitre, statut: 'Paru', lecture: x.dernier.lecture }] } : null, prochain: x.prochain });
     const serKey = t => { const v = t.episodes.serie; const x = (d.series || []).find(y => y.serie === v || y.titreJp === v); return x ? 'serie:' + x.serie : null; };
@@ -13235,7 +13253,7 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
     let redraw = false;
     for (const [name, list] of Object.entries(groups)) {
       const m = byName.get(name); if (!m) continue;
-      const L = m.dernier ? { numero: m.dernier.numero || '', date: m.dernier.date || '', lien: m.dernier.lien || '', series: (m.dernier.series || []).map(x => ({ t: x.titreJp || x.serie, c: x.chapitre, s: x.statut, u: x.lecture || '' })) } : null;
+      const L = m.dernier ? { numero: m.dernier.numero || '', date: m.dernier.date || '', lien: m.dernier.lien || (m.derive && list[0].episodes.last?.lien) || '', series: (m.dernier.series || []).map(x => ({ t: x.titreJp || x.serie, c: x.chapitre, s: x.statut, u: x.lecture || '' })) } : null;
       const N = m.prochain ? { date: m.prochain.date, numero: m.prochain.numero || '', estime: !!m.prochain.estime } : null;
       // la date annoncée (pas estimée) corrige la tâche du magazine qui tombe le plus près
       let fix = null;
