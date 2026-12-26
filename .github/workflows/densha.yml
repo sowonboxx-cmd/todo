@@ -1,0 +1,28 @@
+# 毎日電車 : actualise chaque jour les horaires théoriques SNCF (GTFS Transilien) de densha/horaires.json.
+# Le fichier n'est remplacé que si l'extraction réussit (sinon l'ancien reste en place).
+name: Densha — horaires SNCF
+on:
+  schedule:
+    - cron: '17 3 * * *'   # vers 4 h 17 (hiver) / 5 h 17 (été) à Paris
+    - cron: '17 11 * * *'  # seconde passe en journée
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Extraire les trains rapides
+        run: python tools/densha_gtfs.py --output densha/horaires.json
+      - name: Publier si changé
+        run: |
+          git config user.name "densha-bot"
+          git config user.email "densha-bot@users.noreply.github.com"
+          git add densha/horaires.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Densha : horaires SNCF du $(date -u +%Y-%m-%d)"
+          git pull --rebase -q && git push -q
