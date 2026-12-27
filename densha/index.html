@@ -82,6 +82,15 @@
   .day { background: var(--card); border-radius: 16px; box-shadow: var(--shadow); padding: 4px 16px; }
   .day .row { grid-template-columns: 54px 1fr auto; }
 
+  .badge.live { background: color-mix(in srgb, var(--green) 14%, transparent); color: var(--green); }
+  .badge.late { background: var(--orange-bg); color: var(--orange); }
+  .badge.gone { background: var(--red-bg); color: var(--red); }
+  .old { text-decoration: line-through; color: var(--faint); font-weight: 500; }
+  .hero-dep .old { font-size: 22px; letter-spacing: 0; margin-left: 8px; vertical-align: middle; }
+  .row .t.late, .hero-dep.late { color: var(--orange); }
+  .row.cancel .t, .row.cancel .info { text-decoration: line-through; opacity: .55; }
+  .dl { color: var(--orange); font-weight: 700; }
+  .pf { font-weight: 700; color: var(--ink); }
   .alert { background: var(--red-bg); color: var(--red); border-radius: 12px; padding: 11px 13px; font-size: 13px; font-weight: 500; margin-bottom: 12px; }
   footer { margin: 18px 2px 0; font-size: 12px; color: var(--faint); line-height: 1.6; }
   footer a { color: var(--muted); }
@@ -120,6 +129,8 @@
   let tab = store.get('tab', order[0]);
   let dayOff = 0;
   let data = null, loadErr = false, lastFetch = 0;
+  let live = null, liveAt = 0, liveErr = false;
+  const LIVE_URL = 'https://pjjpsvohzeueoivtbenp.supabase.co/functions/v1/densha-live';
 
   // heure de Paris, quel que soit le fuseau de l'appareil
   const fmt = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
@@ -138,6 +149,25 @@
   const MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
   const dayName = iso => { const d = new Date(iso + 'T12:00:00Z'); return `${JOURS[d.getUTCDay()]} ${d.getUTCDate()} ${MOIS[d.getUTCMonth()]}`; };
 
+  // instant ISO (UTC) -> même échelle que depAbs (jour * 86400 + secondes, heure de Paris)
+  function parisAbs(isoStr) {
+    if (!isoStr) return null;
+    const p = Object.fromEntries(fmt.formatToParts(new Date(isoStr)).map(x => [x.type, x.value]));
+    return dayNum(`${p.year}-${p.month}-${p.day}`) * 86400 + +p.hour * 3600 + +p.minute * 60 + +p.second;
+  }
+  const absHm = a => { const s = ((a % 86400) + 86400) % 86400; return `${String(Math.floor(s / 3600)).padStart(2, '0')}:${String(Math.floor(s % 3600 / 60)).padStart(2, '0')}`; };
+  // rapprochement d'un train prévu avec le temps réel : même numéro de train ET heure prévue à moins de 30 min
+  function liveFor(t, dirKey) {
+    if (!live) return null;
+    const [o, d] = dirKey === 'saint_cyr_to_montparnasse' ? [live.sc, live.pm] : [live.pm, live.sc];
+    const pick = (list, field, ref) => { const c = (list || []).filter(x => x.n.includes(t.trip_short_name) && x[field] && Math.abs(parisAbs(x[field]) - ref) < 1800); return c.length === 1 ? c[0] : null; };
+    const a = pick(o, 'ad', t.depAbs), b = pick(d, 'aa', t.arrAbs);
+    if (!a && !b) return null;
+    const cancel = a && (a.ds === 'cancelled' || a.as === 'cancelled');
+    const ed = a?.ed ? parisAbs(a.ed) : null, ea = b?.ea ? parisAbs(b.ea) : null;
+    return { cancel, ed, ea, delay: ed != null ? Math.round((ed - t.depAbs) / 60) : 0, adelay: ea != null ? Math.round((ea - t.arrAbs) / 60) : 0, pf: a?.pf || '', dep: !!a };
+  }
+  const effDep = t => t.lv?.ed ?? t.depAbs;
   // tous les trains d'un sens, avec instant absolu (jour * 86400 + secondes, heure de Paris)
   function trains(dirKey, fromDay, toDay) {
     const out = [];
@@ -148,11 +178,13 @@
       for (const t of list) {
         const dep = n * 86400 + (t.departure_day_offset || 0) * 86400 + secOf(t.departure);
         const arr = n * 86400 + (t.arrival_day_offset || 0) * 86400 + secOf(t.arrival);
-        out.push({ ...t, service: iso, depAbs: dep, arrAbs: arr, depDay: Math.floor(dep / 86400) });
+        const o = { ...t, service: iso, depAbs: dep, arrAbs: arr, depDay: Math.floor(dep / 86400) };
+        o.lv = liveFor(o, dirKey);
+        out.push(o);
       }
     }
     const seen = new Set();
-    return out.sort((a, b) => a.depAbs - b.depAbs).filter(t => { const k = t.depAbs + '|' + t.mission; if (seen.has(k)) return false; seen.add(k); return true; });
+    return out.sort((a, b) => effDep(a) - effDep(b)).filter(t => { const k = t.depAbs + '|' + t.mission; if (seen.has(k)) return false; seen.add(k); return true; });
   }
   const covered = iso => !!data?.days?.[iso];
 
@@ -170,8 +202,10 @@
     let html = '';
     order.forEach((d, i) => {
       const D = DIRS[d];
-      const all = trains(D.key, today, today + 1).filter(t => t.depAbs >= nowAbs - 20);
+      const upcoming = trains(D.key, today, today + 1).filter(t => effDep(t) >= nowAbs - 20);
+      const all = upcoming.filter(t => !t.lv?.cancel);
       const next = all[0];
+      const gone = upcoming.filter(t => t.lv?.cancel && (!next || t.depAbs < next.depAbs));
       html += `<section class="dir"><div class="dir-hd"><div class="dir-ttl">${ICO_TRAIN}Depuis ${esc(D.from)}</div>${i === 0 ? `<button class="swap" data-swap aria-label="Inverser l'ordre">${ICO_SWAP}</button>` : ''}</div>`;
       if (!covered(now.iso)) {
         html += `<div class="empty"><b>Horaires non disponibles pour aujourd'hui</b>Vérifiez sur <a href="https://www.transilien.com/fr/page-lignes/ligne-n" target="_blank" rel="noopener">Transilien</a>.</div></section>`;
@@ -179,21 +213,34 @@
       }
       if (!next) { html += `<div class="empty"><b>Aucun rapide restant</b>Pas de données pour la suite.</div></section>`; return; }
       const tomorrow = next.depDay > today;
-      const left = next.depAbs - nowAbs;
+      const left = effDep(next) - nowAbs, L = next.lv;
       const [cd, cdl] = countdown(Math.max(0, left));
       if (tomorrow) html += `<div class="empty" style="padding:10px 0 0"><b>Aucun rapide restant aujourd'hui</b>Premier rapide ${esc(dayName(isoOf(next.depDay)))} :</div>`;
-      html += `<div class="hero"><div class="hero-dep num">${hm(next.departure)}</div><div class="hero-cd num${left < 300 ? ' soon' : ''}"><b>${cd}</b><span>${cdl}</span></div></div>
-        <div class="meta"><span class="chip fast">${esc(next.mission)}</span><span class="num">arrivée ${hm(next.arrival)}${next.arrival_day_offset > next.departure_day_offset ? ' (lendemain)' : ''}</span><span class="sep">·</span><span>${dur(next)}</span><span class="sep">·</span><span>via ${esc(viaTxt(next.intermediate_stops))}</span><span class="badge">Horaire prévu</span></div>`;
+      if (gone.length) html += `<div class="alert" style="margin:10px 0 0">${gone.map(g => `${hm(g.departure)} ${esc(g.mission)} supprimé`).join(' · ')}</div>`;
+      const late = L && L.delay >= 1;
+      html += `<div class="hero"><div class="hero-dep num${late ? ' late' : ''}">${late ? absHm(L.ed) + `<span class="old">${hm(next.departure)}</span>` : hm(next.departure)}</div><div class="hero-cd num${left < 300 ? ' soon' : ''}"><b>${cd}</b><span>${cdl}</span></div></div>
+        <div class="meta"><span class="chip fast">${esc(next.mission)}</span><span class="num">arrivée ${L?.ea != null && L.adelay >= 1 ? `<span class="dl">${absHm(L.ea)}</span> <span class="old">${hm(next.arrival)}</span>` : hm(next.arrival)}${next.arrival_day_offset > next.departure_day_offset ? ' (lendemain)' : ''}</span><span class="sep">·</span><span>${dur(next)}</span>${L?.pf ? `<span class="sep">·</span><span>voie <span class="pf">${esc(L.pf)}</span></span>` : ''}<span class="sep">·</span><span>via ${esc(viaTxt(next.intermediate_stops))}</span>${badge(next)}</div>`;
       const more = all.slice(1, 4);
       if (more.length) html += '<div class="rows">' + more.map(t => row(t, nowAbs, today)).join('') + '</div>';
       html += '</section>';
     });
     document.getElementById('dirs').innerHTML = html;
   }
+  function badge(t) {
+    const L = t.lv;
+    if (!L) { const n = parisNow(), soon = t.depAbs - (dayNum(n.iso) * 86400 + n.sec) < 3600; return `<span class="badge">${live && soon ? 'Non confirmé' : 'Horaire prévu'}</span>`; }
+    if (L.cancel) return '<span class="badge gone">Supprimé</span>';
+    if (L.delay >= 1) return `<span class="badge late">Retard +${L.delay} min</span>`;
+    if (L.dep) return '<span class="badge live">À l’heure</span>';
+    return '<span class="badge">Horaire prévu</span>';
+  }
   function row(t, nowAbs, today, cls = '') {
-    const left = t.depAbs - nowAbs;
+    const L = t.lv; if (L?.cancel) cls += ' cancel';
+    const left = effDep(t) - nowAbs;
     const when = t.depDay > today ? 'demain' : left < 0 ? 'parti' : left < 3600 ? `${Math.max(1, Math.round(left / 60))} min` : `${Math.floor(left / 3600)} h ${String(Math.round((left % 3600) / 60)).padStart(2, '0')}`;
-    return `<div class="row ${cls}"><div class="t num">${hm(t.departure)}</div><div class="info"><span class="chip">${esc(t.mission)}</span><span class="num">→ ${hm(t.arrival)}</span><span>${dur(t)}</span></div><div class="in num">${when}</div></div>`;
+    const late = L && !L.cancel && L.delay >= 1;
+    const tag = L?.cancel ? '<span class="dl" style="color:var(--red)">supprimé</span>' : late ? `<span class="dl">+${L.delay} min</span>` : '';
+    return `<div class="row ${cls}"><div class="t num${late ? ' late' : ''}">${late ? absHm(L.ed) : hm(t.departure)}</div><div class="info"><span class="chip">${esc(t.mission)}</span><span class="num">→ ${late && L.ea != null ? absHm(L.ea) : hm(t.arrival)}</span>${tag || `<span>${dur(t)}</span>`}${L?.pf && !L.cancel ? `<span>voie <span class="pf">${esc(L.pf)}</span></span>` : ''}</div><div class="in num">${L?.cancel ? '' : when}</div></div>`;
   }
 
   function renderDay(now) {
@@ -204,15 +251,15 @@
     const el = document.getElementById('daylist');
     if (!covered(iso)) { el.innerHTML = `<div class="empty"><b>Pas d'horaires pour ${esc(dayName(iso))}</b>Le fichier SNCF n'est pas encore à jour.</div>`; return; }
     if (!list.length) { el.innerHTML = `<div class="empty"><b>Aucun rapide ${esc(dayName(iso))}</b></div>`; return; }
-    const firstNext = list.find(t => t.depAbs >= nowAbs - 20);
-    el.innerHTML = `<div class="daylabel">${esc(dayName(iso))} · ${list.length} rapides</div>` + list.map(t => row(t, nowAbs, today, t.depAbs < nowAbs - 20 ? 'past' : t === firstNext ? 'next' : '')).join('');
+    const firstNext = list.find(t => effDep(t) >= nowAbs - 20 && !t.lv?.cancel);
+    el.innerHTML = `<div class="daylabel">${esc(dayName(iso))} · ${list.length} rapides</div>` + list.map(t => row(t, nowAbs, today, effDep(t) < nowAbs - 20 ? 'past' : t === firstNext ? 'next' : '')).join('');
   }
 
   function renderFoot() {
     const r = data?.retrieved_at ? new Date(data.retrieved_at) : null;
     const when = r ? r.toLocaleString('fr-FR', { timeZone: 'Europe/Paris', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—';
     const ks = data?.days ? Object.keys(data.days).sort() : [];
-    document.getElementById('foot').innerHTML = `Horaires prévus SNCF (GTFS Transilien) mis à jour le ${esc(when)}${ks.length ? `, du ${esc(dayName(ks[0]))} au ${esc(dayName(ks[ks.length - 1]).replace(/\.$/, ''))}` : ''}. Pas encore de temps réel : retards et suppressions ne sont pas affichés.<br>
+    document.getElementById('foot').innerHTML = `Horaires prévus SNCF (GTFS Transilien) mis à jour le ${esc(when)}${ks.length ? `, du ${esc(dayName(ks[0]))} au ${esc(dayName(ks[ks.length - 1]).replace(/\.$/, ''))}` : ''}. <span id="livefoot"></span><br>
       Uniquement les trains sans arrêt à Meudon (moins de 27 min). <a href="https://www.transilien.com/fr/page-lignes/ligne-n" target="_blank" rel="noopener">Vérifier sur Transilien</a><br>
       Données SNCF Voyageurs, licence ODbL.`;
     const stale = r && Date.now() - r.getTime() > 3 * 864e5;
@@ -220,6 +267,24 @@
       : stale ? '<div class="alert">Horaires non actualisés depuis plusieurs jours : vérifiez sur Transilien.</div>' : '';
   }
 
+  function liveFoot() {
+    const el = document.getElementById('livefoot'); if (!el) return;
+    if (!liveAt) { el.textContent = liveErr ? ' Temps réel indisponible pour l’instant : horaires prévus seulement.' : ' Temps réel en cours de chargement…'; return; }
+    const s = Math.round((Date.now() - liveAt) / 1000);
+    el.textContent = ` Temps réel Île-de-France Mobilités (PRIM), actualisé il y a ${s < 60 ? s + ' s' : Math.round(s / 60) + ' min'}${liveErr ? ' (dernière réponse valide)' : ''}.`;
+  }
+  async function loadLive() {
+    if (document.hidden) return;
+    try {
+      const r = await fetch(LIVE_URL, { cache: 'no-store' });
+      const j = await r.json();
+      if (!r.ok || j.error) throw new Error(j.error || r.status);
+      live = j; liveAt = Date.parse(j.at) || Date.now(); liveErr = false; liveDelay = 60e3;
+    } catch (e) { liveErr = true; liveDelay = Math.min(liveDelay * 2, 600e3); }
+    tick();
+  }
+  let liveDelay = 60e3, liveTimer = null;
+  function scheduleLive() { clearTimeout(liveTimer); liveTimer = setTimeout(async () => { await loadLive(); scheduleLive(); }, liveDelay); }
   let lastIso = '';
   function tick() {
     const now = parisNow();
@@ -227,6 +292,7 @@
     renderDirs(now);
     renderDay(now);
     if (now.iso !== lastIso) { lastIso = now.iso; renderFoot(); }
+    liveFoot();
   }
   async function load() {
     try {
@@ -246,11 +312,12 @@
     const tb = e.target.closest('[data-tab]'); if (tb) { tab = tb.dataset.tab; store.set('tab', tab); tick(); return; }
     const dy = e.target.closest('[data-day]'); if (dy) { dayOff = +dy.dataset.day; tick(); }
   });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) { tick(); if (Date.now() - lastFetch > 30 * 60e3) load(); } });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { tick(); if (Date.now() - lastFetch > 30 * 60e3) load(); if (Date.now() - liveAt > 45e3) { loadLive(); scheduleLive(); } } });
 
   data = store.get('cache', null);
   if (data) tick();
   load();
+  loadLive(); scheduleLive();
   setInterval(() => { if (!document.hidden) tick(); }, 1000);
 })();
 </script>
