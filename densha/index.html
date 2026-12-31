@@ -253,7 +253,7 @@
   function row(t, nowAbs, today, cls = '') {
     const L = t.lv; if (L?.cancel) cls += ' cancel';
     const left = effDep(t) - nowAbs;
-    const when = t.depDay > today && left >= 6 * 3600 ? 'demain' : left < 0 ? 'parti' : left < 3600 ? `${Math.max(1, Math.round(left / 60))} min` : `${Math.floor(left / 3600)} h ${String(Math.round((left % 3600) / 60)).padStart(2, '0')}`;
+    const when = t.depDay > today && (left >= 6 * 3600 && secOf(t.departure) >= 5 * 3600) ? 'demain' : left < 0 ? 'parti' : left < 3600 ? `${Math.max(1, Math.round(left / 60))} min` : `${Math.floor(left / 3600)} h ${String(Math.round((left % 3600) / 60)).padStart(2, '0')}`;
     const late = L && !L.cancel && L.delay >= 1;
     const tag = L?.cancel ? '<span class="dl" style="color:var(--red)">supprimé</span>' : late ? `<span class="dl">+${L.delay} min</span>` : '';
     return `<div class="row ${cls}"><div class="t num${late ? ' late' : ''}">${late ? absHm(L.ed) : hm(t.departure)}</div><div class="info"><span class="chip${t.night ? ' night' : ''}">${esc(t.mission)}</span><span class="num">→ ${late && L.ea != null ? absHm(L.ea) : hm(t.arrival)}</span>${tag || `<span>${dur(t)}</span>`}${L?.pf && !L.cancel ? `<span>voie <span class="pf">${esc(L.pf)}</span></span>` : ''}</div><div class="in num">${L?.cancel ? '' : when}</div></div>`;
@@ -263,7 +263,11 @@
     document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
     document.querySelectorAll('#days button').forEach(b => b.classList.toggle('on', +b.dataset.day === dayOff));
     const today = dayNum(now.iso), nowAbs = today * 86400 + now.sec, day = today + dayOff, iso = isoOf(day);
-    const list = trains(DIRS[tab].key, day, day).filter(t => t.service === iso);
+    // la journée affichée continue après minuit avec les trains de nuit (départ avant 5 h le lendemain)
+    const nextIso = isoOf(day + 1);
+    const late = t => t.service === nextIso && secOf(t.departure) < 5 * 3600;
+    const early = t => t.service === iso && secOf(t.departure) < 5 * 3600 && dayOff > 0;
+    const list = trains(DIRS[tab].key, day, day + 1).filter(t => (t.service === iso && !early(t)) || late(t));
     const el = document.getElementById('daylist');
     if (!covered(iso)) { el.innerHTML = `<div class="empty"><b>Pas d'horaires pour ${esc(dayName(iso))}</b>Le fichier SNCF n'est pas encore à jour.</div>`; return; }
     if (!list.length) { el.innerHTML = `<div class="empty"><b>Aucun rapide ${esc(dayName(iso))}</b></div>`; return; }
