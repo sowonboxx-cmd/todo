@@ -270,12 +270,14 @@
     const nextIso = isoOf(day + 1);
     const late = t => t.service === nextIso && secOf(t.departure) < 5 * 3600;
     const early = t => t.service === iso && secOf(t.departure) < 5 * 3600 && dayOff > 0;
-    const list = trains(DIRS[tab].key, day, day + 1).filter(t => (t.service === iso && !early(t)) || late(t));
+    const all = trains(DIRS[tab].key, day, day + 1).filter(t => (t.service === iso && !early(t)) || late(t));
+    // aujourd'hui : seulement les trains à venir, pas ceux déjà partis
+    const list = dayOff === 0 ? all.filter(t => effDep(t) >= nowAbs - 20) : all;
     const el = document.getElementById('daylist');
     if (!covered(iso)) { el.innerHTML = `<div class="empty"><b>Pas d'horaires pour ${esc(dayName(iso))}</b>Le fichier SNCF n'est pas encore à jour.</div>`; return; }
-    if (!list.length) { el.innerHTML = `<div class="empty"><b>Aucun rapide ${esc(dayName(iso))}</b></div>`; return; }
+    if (!list.length) { el.innerHTML = `<div class="empty"><b>${dayOff === 0 && all.length ? 'Plus de rapide aujourd’hui' : 'Aucun rapide ' + esc(dayName(iso))}</b>${dayOff === 0 && all.length ? 'Regardez l’onglet Demain.' : ''}</div>`; return; }
     const firstNext = list.find(t => effDep(t) >= nowAbs - 20 && !t.lv?.cancel);
-    el.innerHTML = `<div class="daylabel">${esc(dayName(iso))} · ${list.length} rapides</div>` + list.map(t => row(t, nowAbs, today, effDep(t) < nowAbs - 20 ? 'past' : t === firstNext ? 'next' : '')).join('');
+    el.innerHTML = `<div class="daylabel">${esc(dayName(iso))} · ${list.length} ${dayOff === 0 ? (list.length > 1 ? 'trains à venir' : 'train à venir') : 'rapides'}</div>` + list.map(t => row(t, nowAbs, today, effDep(t) < nowAbs - 20 ? 'past' : t === firstNext ? 'next' : '')).join('');
   }
 
   function renderFoot() {
