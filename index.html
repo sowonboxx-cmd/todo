@@ -13211,7 +13211,7 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
         const off = +t.episodes.off || 0;
         const day = sec => new Date(sec * 1000 + off * 864e5).toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' });
         const e = JSON.parse(JSON.stringify(t.episodes)), byC = new Map(e.list.map(x => [String(x.c), x]));
-        nodes.forEach(n => { const c = String(n.episode), d = day(n.airingAt), x = byC.get(c); if (x) x.d = d; else if (+c > +(e.list.at(-1)?.c || 0)) { const y = { c, d }; e.list.push(y); byC.set(c, y); } });
+        nodes.forEach(n => { const c = String(n.episode + (+e.eoff || 0)), d = day(n.airingAt), x = byC.get(c); if (x) x.d = d; else if (+c > +(e.list.at(-1)?.c || 0)) { const y = { c, d }; e.list.push(y); byC.set(c, y); } });
         e.sync = Date.now();
         const cur = e.list[e.i || 0], patch = { episodes: e };
         if (cur?.d && cur.d !== t.due_date) patch.due_date = cur.d;
