@@ -13201,6 +13201,27 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
         if (patch.due_date && typeof v2Render === 'function') v2Render();
       } catch (err) { console.warn('Wikipédia', err); }
     }
+    // site officiel ytv (Détective Conan, episodes.ytv) : date et titre du prochain épisode, prioritaires sur AniList
+    const ty = cachedTodos.filter(t => t.episodes?.ytv && !t.is_done && Date.now() - (t.episodes.ysync || 0) > 3 * 3600e3);
+    if (ty.length) try {
+      const j = await (await fetch('https://pjjpsvohzeueoivtbenp.supabase.co/functions/v1/ytv-conan')).json();
+      for (const t of ty) {
+        const e = JSON.parse(JSON.stringify(t.episodes)), off = +e.off || 0, byC = new Map(e.list.map(x => [String(x.c), x]));
+        for (const ep of j.eps || []) {
+          const d = new Date(Date.parse(ep.date + 'T12:00:00Z') + off * 864e5).toISOString().slice(0, 10);
+          const x = byC.get(ep.episode);
+          if (x) Object.assign(x, { d, n: ep.title || x.n, y: 1 });
+          else if (+ep.episode > +(e.list.at(-1)?.c || 0)) { const y = { c: ep.episode, d, n: ep.title, y: 1 }; e.list.push(y); byC.set(ep.episode, y); }
+        }
+        e.list.sort((a, b) => +a.c - +b.c);
+        e.ysync = Date.now();
+        const cur = e.list[e.i || 0], patch = { episodes: e };
+        if (cur?.d && cur.d !== t.due_date) patch.due_date = cur.d;
+        Object.assign(t, patch);
+        await sb.from('todos').update(patch).eq('id', t.id);
+        if (patch.due_date && typeof v2Render === 'function') v2Render();
+      }
+    } catch (err) { console.warn('ytv', err); }
     const ts = cachedTodos.filter(t => t.episodes?.al && !t.is_done && Date.now() - (t.episodes.sync || 0) > 6 * 3600e3);
     for (const t of ts) {
       try {
@@ -13211,7 +13232,7 @@ html[data-theme="dark"] iframe.cz-ig { background: #1c1c1e; }
         const off = +t.episodes.off || 0;
         const day = sec => new Date(sec * 1000 + off * 864e5).toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' });
         const e = JSON.parse(JSON.stringify(t.episodes)), byC = new Map(e.list.map(x => [String(x.c), x]));
-        nodes.forEach(n => { const c = String(n.episode + (+e.eoff || 0)), d = day(n.airingAt), x = byC.get(c); if (x) x.d = d; else if (+c > +(e.list.at(-1)?.c || 0)) { const y = { c, d }; e.list.push(y); byC.set(c, y); } });
+        nodes.forEach(n => { const c = String(n.episode + (+e.eoff || 0)), d = day(n.airingAt), x = byC.get(c); if (x) { if (!x.y) x.d = d; } else if (+c > +(e.list.at(-1)?.c || 0)) { const y = { c, d }; e.list.push(y); byC.set(c, y); } });
         e.sync = Date.now();
         const cur = e.list[e.i || 0], patch = { episodes: e };
         if (cur?.d && cur.d !== t.due_date) patch.due_date = cur.d;
